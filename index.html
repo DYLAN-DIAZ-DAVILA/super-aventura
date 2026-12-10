@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Súper Aventura · Mundo 1</title>
+<title>Súper Aventura</title>
 <meta name="claude:search" content="Juego de plataformas retro de desplazamiento lateral, al estilo de los clásicos de 8 y 16 bits. Se corre, se salta sobre enemigos, se rompen bloques y se recogen monedas a lo largo de cuatro niveles del Mundo 1: pradera, cueva, cielo al atardecer y castillo con lava y jefe final. Controles de teclado y botones táctiles para móvil.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -20,6 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,12px) 40px}
 h1{font:400 clamp(15px,2.6vw,26px)/1.3 'Press Start 2P',monospace;margin:0 0 6px;color:var(--gold);text-shadow:3px 3px 0 #000}
+.ver{margin:0 0 4px;font-size:13px;opacity:.7}
 .sub{margin:0 0 18px;opacity:.85;font-size:16px}
 .shell{background:linear-gradient(180deg,var(--shell),var(--shell2));border-radius:22px;padding:clamp(10px,1.6vw,18px);box-shadow:0 10px 0 #0a4d46,0 22px 40px rgba(0,0,0,.45)}
 .screen{background:#111;border-radius:12px;padding:clamp(6px,1vw,10px);box-shadow:inset 0 0 0 3px #062a26}
@@ -71,7 +72,7 @@ canvas{touch-action:none}
 kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border-radius:5px;padding:3px 6px;box-shadow:0 2px 0 #9a9483;white-space:nowrap}
 </style>
 <div class="wrap">
-<h1>Súper Aventura</h1>
+<h1>Súper Aventura</h1><p class="ver">Versión 24 · bailes al escoger personaje</p>
 <p class="sub">Escoge a Adriana, Alexander, Holman, Genesis o Dylan y cruza 3 mundos de 4 niveles cada uno, con un jefe al final de cada mundo.</p>
 <div class="shell"><div class="screen"><canvas id="g" aria-label="Juego de plataformas" tabindex="0"></canvas></div>
 <div class="pad" id="pad"><div class="grp l"><button class="k" data-k="l" aria-label="Izquierda">◀</button><button class="k" data-k="r" aria-label="Derecha">▶</button><button class="k dn" data-k="d" aria-label="Agacharse">▼</button><button class="k emo" data-k="e" aria-label="Emote: bailar">EMOTE</button></div>
@@ -786,7 +787,7 @@ function drawHeroFront(i,cx,fy,o){const skin='#e6b08a',skinD='#c58a66',legL=12,t
  if(i===0||i===3){const sk=i===3?'#8e2a4f':'#1e2c5e',sl=6.5,sy=hipY-1.5,fl=2+Math.sin(fr*.1)*.4;ctx.fillStyle=sk;ctx.beginPath();ctx.moveTo(cx-tw/2+.3,sy);ctx.lineTo(cx+tw/2-.3,sy);ctx.lineTo(cx+tw/2+fl,sy+sl);ctx.quadraticCurveTo(cx,sy+sl+1.4,cx-tw/2-fl,sy+sl);ctx.closePath();ctx.fill();
   ctx.strokeStyle=i===3?'#5e1630':'rgba(255,255,255,.18)';ctx.lineWidth=.6;for(const k of[-.33,0,.33]){ctx.beginPath();ctx.moveTo(cx+tw*k,sy+.5);ctx.lineTo(cx+tw*k*1.5,sy+sl);ctx.stroke()}if(i===0){ctx.strokeStyle='#f3ecdc';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(cx+tw/2+fl-.3,sy+sl-.4);ctx.quadraticCurveTo(cx,sy+sl+1,cx-tw/2-fl+.3,sy+sl-.4);ctx.stroke()}
   R(i===3?'#1a1a1d':'#c9a040',cx-tw/2+.3,sy-.6,tw-.6,1)}
- const armCol=i===2?'#f3f3f3':skin,sleeve=[null,'#1a8a5e',null,'#222226',null][i];
+ const armCol=i===2?'#f3f3f3':skin,sleeve=[null,'#1a8a5e',null,'#222226','#4b525e'][i];
  for(const sd of[-1,1]){const ang=-sd*(sd<0?thL:thR),ax=cx+sd*(tw/2+1.3),h=limb(ax,shY+2,ang,i===2?aL-1:aL,aw,armCol);circ(skin,h[0],h[1],aw*.62);
   if(sleeve)limb(ax,shY+2,ang,i===3?3:4,aw+1.4,sleeve);if(i===0)limb(ax,shY+2,ang,1.2,aw+1.2,'#efe7d5');if(i===4&&sd<0){const wb=[ax-Math.sin(ang)*(aL-1.6),shY+2+Math.cos(ang)*(aL-1.6)];circ('#d62f2f',wb[0],wb[1],aw*.55)}}
  R(skin,cx-1.8,shY-3,3.6,4);R(skinD,cx-1.8,shY-1.2,3.6,1.4);
@@ -796,7 +797,7 @@ function drawHeroFront(i,cx,fy,o){const skin='#e6b08a',skinD='#c58a66',legL=12,t
  else if(i===1){ctx.fillStyle='#f4f4f2';ctx.beginPath();ctx.moveTo(cx-3.2,shY);ctx.lineTo(cx+3.2,shY);ctx.lineTo(cx,shY+4.8);ctx.fill();ctx.strokeStyle='#0d5a3b';ctx.lineWidth=.6;ctx.strokeRect(cx-tw/2+1.5,shY+6,3.6,3.4);R('rgba(0,0,0,.18)',cx-tw/2,hipY-1,tw,3)}
  else if(i===2){const ap=shY+torH*.42;R('#fdfdfd',cx-tw/2+1.5,ap,tw-3,hipY-ap+3);R('#bdbdbd',cx-tw/2,ap-.4,tw,.7);for(let k=0;k<3;k++){circ('#9e9e9e',cx-2.2,shY+2.6+k*2.6,.6);circ('#9e9e9e',cx+2.2,shY+2.6+k*2.6,.6)}ctx.fillStyle='#d62f2f';ctx.beginPath();ctx.moveTo(cx-4,shY);ctx.lineTo(cx+4,shY);ctx.lineTo(cx,shY+4);ctx.fill()}
  else if(i===3){ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(cx,shY,3.6,2.8,0,0,Math.PI);ctx.fill();R('#3a3a40',cx-tw/2,hipY-2.6,tw,.9)}
- else{ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(cx,shY,3.6,3.2,0,0,Math.PI);ctx.fill();R(skin,cx-tw/2,shY,2.6,4.4);R(skin,cx+tw/2-2.6,shY,2.6,4.4);R('#a3e635',cx-tw/2+2.6,shY,.9,4.6);R('#a3e635',cx+tw/2-3.5,shY,.9,4.6);R('#a3e635',cx-tw/2,shY+torH*.55,tw,1);R('rgba(0,0,0,.15)',cx-tw/2,hipY-1.2,tw,1.4)}
+ else{ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(cx,shY,3,1.8,0,0,Math.PI);ctx.fill();R('#a3e635',cx-tw/2+.6,shY,1.3,torH+2.5);R('#a3e635',cx+tw/2-1.9,shY,1.3,torH+2.5);R('#a3e635',cx+1.5,shY+torH*.3,2.4,1.4);R('rgba(0,0,0,.15)',cx-tw/2,hipY-1.2,tw,1.4)}
  ctx.restore();
  const fi=faceOf(i,o.mouth||(o.wave&&Math.sin(fr*.25)>.6));if(fok(fi))ctx.drawImage(fi,cx-hw/2+tilt,hy,hw,hh);else circ(skin,cx,hy+hh/2,hw/2);if(i===2)chefHat(cx-hw/2+tilt,hy,hw,hh);
  if(o.wave&&fr%40<30){ctx.globalAlpha=.85;txt('♪',cx+12+Math.sin(fr*.1)*3,hy-4-(fr%40)*.2,6,'#ffcc33','center');ctx.globalAlpha=1}}
@@ -807,7 +808,7 @@ function drawHero(i,cx,fy,o){const big=o.big,cr=o.crouch,fire=o.fire,C=CH[i],dn=
  ctx.save();ctx.translate(cx,0);ctx.scale(o.dir,1);
  if(o.ground){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,fy,big?8:6.5,1.6,0,0,7);ctx.fill()}
  const aL=big?11:8.5,aw=big?3.2:2.8,DA=dsty===0?[-2.9+ds*.3,ds>0?-2.9:.3]:dsty===1?[-1.4+ds*.7,-1.4-ds*.7]:[-2.8+ds*.5,-2.8-ds*.5],armA=dn?DA[0]:o.air?-2.4:cr?-.6:-sw*.9,armB=dn?DA[1]:o.air?.6:cr?.5:sw*.9;
- let h=limb(-1,shY+2,armB,aL-1,aw,i===2?'#d6d6d6':skinD);circ(skinD,h[0],h[1],aw*.6);
+ let h=limb(-1,shY+2,armB,aL-1,aw,i===2?'#d6d6d6':skinD);if(i===4)limb(-1,shY+2,armB,3.6,aw+1.3,'#353a43');circ(skinD,h[0],h[1],aw*.6);
  if(i===1)limb(-1,shY+2,armB,4,aw+1.4,'#0e5a3b');
  const legW=(i===0||i===3)?(big?3.4:3):(big?4.4:3.8),shoeF=(p0)=>{ctx.fillStyle=shoe;ctx.beginPath();ctx.ellipse(p0[0]+1.6,p0[1]+.2,3.4,1.9,0,0,7);ctx.fill();R(sole,p0[0]-1.8,p0[1]+1.3,6.6,.9)};
  let e=limb(-1,hipY,lb,legL,legW,pantsD);shoeF(e);if(i===4)limb(-1,hipY,lb,legL*.45,legW+1.2,'#141519');
@@ -818,7 +819,7 @@ function drawHero(i,cx,fy,o){const big=o.big,cr=o.crouch,fire=o.fire,C=CH[i],dn=
  ctx.save();rr(-tw/2,shY,tw,torH+2.5,[big?4:3,big?4:3,2,2]);ctx.clip();
  if(i===0){ctx.strokeStyle=fire?'#c4472a':'#1e2c5e';ctx.lineWidth=big?1.4:1.1;for(let k=0;k<5;k++){const y0=shY+(big?3:2.5)+k*(big?2.8:2.3);ctx.beginPath();ctx.moveTo(-tw/2,y0+1.6);ctx.lineTo(tw*.15,y0);ctx.lineTo(tw/2,y0+1.6);ctx.stroke()}
   R('#ebe3d1',-tw/2,shY,tw,1.6);for(let k=0;k<3;k++)circ('#c9a040',tw/2-2.2,shY+3+k*(big?3.6:2.6),.75)}
- else if(i===4){ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(tw*.12,shY,3.6,3,0,0,Math.PI);ctx.fill();R(skin,-tw/2,shY,2.4,4.2);R(skin,tw/2-2.4,shY,2.4,4.2);R(fire?'#f2b705':'#a3e635',-tw/2+2.4,shY,.9,4.4);R(fire?'#f2b705':'#a3e635',tw/2-3.3,shY,.9,4.4);R(fire?'#f2b705':'#a3e635',-tw/2,shY+torH*.55,tw,1);R('rgba(0,0,0,.15)',-tw/2,hipY-1.2,tw,1.4)}
+ else if(i===4){ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(tw*.12,shY,3,1.8,0,0,Math.PI);ctx.fill();R(fire?'#f2b705':'#a3e635',-tw/2+1,shY,1.3,torH+2.5);R(fire?'#f2b705':'#a3e635',tw/2-2.6,shY+torH*.3,2,1.4);R('rgba(0,0,0,.15)',-tw/2,hipY-1.2,tw,1.4)}
  else if(i===3){ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(tw*.15,shY,3.2,2.6,0,0,Math.PI);ctx.fill();R(fire?'#f2b705':'#3a3a40',-tw/2,hipY-2.6,tw,.9)}
  else if(i===2){const ap=shY+torH*.42;R('#fdfdfd',-tw/2+1.5,ap,tw-2,hipY-ap+3);R('rgba(0,0,0,.08)',-tw/2+1.5,ap,1,hipY-ap+3);R('#bdbdbd',-tw/2,ap-.4,tw,.7);
   for(let k=0;k<3;k++){circ('#9e9e9e',tw/2-2.4,shY+2.5+k*(big?2.6:2),.6);circ('#9e9e9e',tw/2-4.8,shY+2.5+k*(big?2.6:2),.6)}
@@ -838,7 +839,7 @@ function drawHero(i,cx,fy,o){const big=o.big,cr=o.crouch,fire=o.fire,C=CH[i],dn=
  if(i===1)R('rgba(0,0,0,.15)',.6,hipY+1,1,legL*.6);
  h=limb(1.5,shY+2,armA,i===2?aL-1:aL,aw,i===2?'#f3f3f3':skin);circ(skin,h[0],h[1],aw*.62);
  if(i===1)limb(1.5,shY+2,armA,4,aw+1.5,fire?'#f7f7f5':'#1a8a5e');
- if(i===0){limb(1.5,shY+2,armA,1.2,aw+1.2,'#efe7d5')}if(i===3)limb(1.5,shY+2,armA,3,aw+1.2,'#222226');if(i===4){const wb=[1.5-Math.sin(armA)*(aL-1.6),shY+2+Math.cos(armA)*(aL-1.6)];circ('#d62f2f',wb[0],wb[1],aw*.55)}
+ if(i===0){limb(1.5,shY+2,armA,1.2,aw+1.2,'#efe7d5')}if(i===3)limb(1.5,shY+2,armA,3,aw+1.2,'#222226');if(i===4){limb(1.5,shY+2,armA,3.8,aw+1.4,'#4b525e');const wb=[1.5-Math.sin(armA)*(aL-1.6),shY+2+Math.cos(armA)*(aL-1.6)];circ('#d62f2f',wb[0],wb[1],aw*.55)}
  ctx.restore();
  const hw=big?17:15,hh=hw*1.28,hx=cx-hw/2+o.dir*1.2,hy=shY+3.5-hh+(o.bob||0);
  if(i===0||i===3){const hb2=o.walk?Math.sin(o.ph*2.2)*.8:0,top=hy+hh*.12,bot=shY+torH*(i===3?1.2:.85)+(o.air?-2:0),bw=hw*.5,bx=o.dir>0?cx-hw*.58-hb2:cx+hw*.08+hb2;
