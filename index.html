@@ -75,7 +75,7 @@ canvas{touch-action:none}
 kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border-radius:5px;padding:3px 6px;box-shadow:0 2px 0 #9a9483;white-space:nowrap}
 </style>
 <div class="wrap">
-<h1>Súper Aventura</h1><p class="ver">Versión 30 · notas negras de William</p>
+<h1>Súper Aventura</h1><p class="ver">Versión 31 · la clave se pide cada vez</p>
 <p class="sub">Escoge a Adriana, Alexander, Holman, Genesis o Dylan y cruza 3 mundos de 4 niveles cada uno, con un jefe al final de cada mundo.</p>
 <div class="shell"><div class="screen"><div class="unlock" id="unlock" hidden><div class="ub"><b>Clave de acceso</b><p>Escribe la clave para ver los personajes</p><input id="ukey" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave" aria-label="Clave"><div class="rrow ucen"><button class="btn sala" id="uok">Desbloquear</button><button class="btn" id="ucancel">Cancelar</button></div><p id="umsg" class="umsg"></p></div></div><canvas id="g" aria-label="Juego de plataformas" tabindex="0"></canvas></div>
 <div class="pad" id="pad"><div class="grp l"><button class="k" data-k="l" aria-label="Izquierda">◀</button><button class="k" data-k="r" aria-label="Derecha">▶</button><button class="k dn" data-k="d" aria-label="Agacharse">▼</button><button class="k emo" data-k="e" aria-label="Emote: bailar">EMOTE</button></div>
@@ -100,7 +100,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>En el celular:</b> gira el teléfono a lo horizontal para ver la pantalla grande con los botones a los lados. Puedes deslizar el dedo entre ◀ y ▶ sin levantarlo.</div>
 <div><b>Música:</b> cada nivel tiene su propia canción, con bajo y batería; el mundo secreto tiene la suya. Se apaga con el botón Sonido o la tecla <kbd>M</kbd>.</div>
 <div><b>Emote:</b> oprime <kbd>E</kbd> o el botón EMOTE y tu personaje se pone a bailar. Cada uno tiene su baile; en la sala tus compañeros te ven bailar.</div>
-<div><b>Claves:</b> al entrar, el juego pide una clave para mostrar los personajes. Con el botón «🔑 Clave» puedes escribir otra clave y desbloquear más personajes.</div>
+<div><b>Claves:</b> al entrar, el juego pide una clave para mostrar los personajes. Con el botón «🔑 Clave» puedes escribir otra clave y desbloquear más personajes. Cada vez que se abre el juego hay que escribir la clave de nuevo.</div>
 <div><b>Moverse:</b> <kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd></div>
 <div><b>Saltar:</b> <kbd>Espacio</kbd> <kbd>↑</kbd> o <kbd>Z</kbd>. Mantén pulsado para saltar más alto.</div>
 <div><b>Correr:</b> mantén <kbd>Shift</kbd> o <kbd>C</kbd> (o el botón CORRER). <b>Disparar:</b> <kbd>X</kbd> o B: Adriana lanza celulares, Alexander dispara cápsulas Holman lanza panes, Genesis lanza bolsas de mercado rojas y Dylan lanza pesas.</div>
@@ -192,12 +192,12 @@ function peerRooms(){const PRE='superaventura-v1-';
 const GAME_URL='https://claude.ai/artifact/X3bP5UtHDweFYG916GjBnb';
 let RM=null,UM=null,room=null,roomCode='',nick='',lastList=0,lastOpen=0,autoGo=false;const ghosts=new Map(),nameOf={};
 const KEYS={'583934957':[0,1,2,3,4],'-1168176785':[5,6],'-924917740':[6]};function khash(s2){let x=5381;for(const ch of s2)x=(Math.imul(x,33)+ch.codePointAt(0))|0;return x}
-const UNL=new Set();try{(JSON.parse(localStorage.getItem('sa_unl')||'[]')||[]).forEach(n=>{if(Number.isInteger(n)&&n>=0&&n<CH.length)UNL.add(n)})}catch(e){}
+const UNL=new Set();try{localStorage.removeItem('sa_unl');localStorage.removeItem('sa_fon')}catch(e){}
 function availList(){return CH.map((c,i)=>i).filter(i=>UNL.has(i))}
 function lockedC(i){return !UNL.has(i)}
 function openUnlock(){const u=document.getElementById('unlock');u.hidden=false;document.getElementById('umsg').textContent='';document.getElementById('umsg').style.color='';document.getElementById('ukey').value='';setTimeout(()=>document.getElementById('ukey').focus(),60)}
 function tryUnlock(){const v=document.getElementById('ukey').value.trim().toLowerCase(),g=KEYS[String(khash(v))],um=document.getElementById('umsg');
- if(g){const nuevos=g.filter(i=>!UNL.has(i));g.forEach(i=>UNL.add(i));try{localStorage.setItem('sa_unl',JSON.stringify([...UNL]))}catch(e){}SFX.one();
+ if(g){const nuevos=g.filter(i=>!UNL.has(i));g.forEach(i=>UNL.add(i));SFX.one();
   um.style.color='#7ee07c';um.textContent=nuevos.length?'¡Desbloqueaste: '+nuevos.map(i=>CH[i].nom).join(', ')+'!':'Esos personajes ya estaban desbloqueados.';if(!UNL.has(sel))sel=availList()[0];if(nuevos.length)sel=nuevos[0];
   setTimeout(()=>{document.getElementById('unlock').hidden=true;cv.focus()},1200)}
  else{um.style.color='';um.textContent='Clave incorrecta. Intenta de nuevo.';SFX.hurt();document.getElementById('ukey').select()}}
