@@ -20,6 +20,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,12px) 40px}
 h1{font:400 clamp(15px,2.6vw,26px)/1.3 'Press Start 2P',monospace;margin:0 0 6px;color:var(--gold);text-shadow:3px 3px 0 #000}
+.logo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;margin:4px 0 16px;font-size:clamp(18px,4.2vw,40px);user-select:none}
+.logo span{display:inline-block;animation:bob 1.6s ease-in-out infinite,hue 4s linear infinite;animation-delay:calc(var(--i)*-.12s),calc(var(--i)*-.25s);color:#ffcc33;text-shadow:3px 3px 0 #000,0 0 14px rgba(255,204,51,.45)}
+.logo .star{animation:spin 2.4s linear infinite;color:#fff;font-size:.6em;margin:0 .4em;text-shadow:0 0 10px #fff}.logo .s2{animation-direction:reverse}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-.28em) rotate(-6deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(.08em) rotate(4deg)}}
+@keyframes hue{0%{color:#ffcc33}25%{color:#ff6a5a}50%{color:#7ee07c}75%{color:#6ec8ff}100%{color:#ffcc33}}
+@keyframes spin{to{transform:rotate(360deg) scale(1.15)}}
+.ver{margin:14px 0 0;font-size:12px;opacity:.55;text-align:center}
 .ver{margin:0 0 4px;font-size:13px;opacity:.7}
 .sub{margin:0 0 18px;opacity:.85;font-size:16px}
 .shell{background:linear-gradient(180deg,var(--shell),var(--shell2));border-radius:22px;padding:clamp(10px,1.6vw,18px);box-shadow:0 10px 0 #0a4d46,0 22px 40px rgba(0,0,0,.45)}
@@ -75,9 +82,9 @@ canvas{touch-action:none}
 kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border-radius:5px;padding:3px 6px;box-shadow:0 2px 0 #9a9483;white-space:nowrap}
 </style>
 <div class="wrap">
-<h1>Súper Aventura</h1><p class="ver">Versión 31 · la clave se pide cada vez</p>
-<p class="sub">Escoge a Adriana, Alexander, Holman, Genesis o Dylan y cruza 3 mundos de 4 niveles cada uno, con un jefe al final de cada mundo.</p>
-<div class="shell"><div class="screen"><div class="unlock" id="unlock" hidden><div class="ub"><b>Clave de acceso</b><p>Escribe la clave para ver los personajes</p><input id="ukey" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave" aria-label="Clave"><div class="rrow ucen"><button class="btn sala" id="uok">Desbloquear</button><button class="btn" id="ucancel">Cancelar</button></div><p id="umsg" class="umsg"></p></div></div><canvas id="g" aria-label="Juego de plataformas" tabindex="0"></canvas></div>
+<h1 class="logo" aria-label="Súper Aventura"><span class="star">★</span><span style="--i:0">S</span><span style="--i:1">Ú</span><span style="--i:2">P</span><span style="--i:3">E</span><span style="--i:4">R</span><span style="--i:5">&nbsp;</span><span style="--i:6">A</span><span style="--i:7">V</span><span style="--i:8">E</span><span style="--i:9">N</span><span style="--i:10">T</span><span style="--i:11">U</span><span style="--i:12">R</span><span style="--i:13">A</span><span class="star s2">★</span></h1>
+
+<div class="shell"><div class="screen"><div class="unlock" id="unlock" hidden><div class="ub"><b>Equipo secreto</b><p>Escribe la clave del equipo para desbloquearlo</p><input id="ukey" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave" aria-label="Clave"><div class="rrow ucen"><button class="btn sala" id="uok">Desbloquear</button><button class="btn" id="ucancel">Cancelar</button></div><p id="umsg" class="umsg"></p></div></div><canvas id="g" aria-label="Juego de plataformas" tabindex="0"></canvas></div>
 <div class="pad" id="pad"><div class="grp l"><button class="k" data-k="l" aria-label="Izquierda">◀</button><button class="k" data-k="r" aria-label="Derecha">▶</button><button class="k dn" data-k="d" aria-label="Agacharse">▼</button><button class="k emo" data-k="e" aria-label="Emote: bailar">EMOTE</button></div>
 <div class="grp r"><button class="k run" data-k="c" aria-label="Correr">CORRER</button><button class="k b" data-k="b" aria-label="Disparar">B</button><button class="k a" data-k="j" aria-label="Saltar">A</button></div></div>
 <div class="bar"><button class="btn" id="start">▶ Jugar / Pausa</button><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Personaje</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
@@ -100,7 +107,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>En el celular:</b> gira el teléfono a lo horizontal para ver la pantalla grande con los botones a los lados. Puedes deslizar el dedo entre ◀ y ▶ sin levantarlo.</div>
 <div><b>Música:</b> cada nivel tiene su propia canción, con bajo y batería; el mundo secreto tiene la suya. Se apaga con el botón Sonido o la tecla <kbd>M</kbd>.</div>
 <div><b>Emote:</b> oprime <kbd>E</kbd> o el botón EMOTE y tu personaje se pone a bailar. Cada uno tiene su baile; en la sala tus compañeros te ven bailar.</div>
-<div><b>Claves:</b> al entrar, el juego pide una clave para mostrar los personajes. Con el botón «🔑 Clave» puedes escribir otra clave y desbloquear más personajes. Cada vez que se abre el juego hay que escribir la clave de nuevo.</div>
+<div><b>Claves:</b> Los equipos secretos aparecen con un candado: tócalos y escribe su clave. Cada vez que se abre el juego hay que escribir la clave de nuevo.</div>
 <div><b>Moverse:</b> <kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd></div>
 <div><b>Saltar:</b> <kbd>Espacio</kbd> <kbd>↑</kbd> o <kbd>Z</kbd>. Mantén pulsado para saltar más alto.</div>
 <div><b>Correr:</b> mantén <kbd>Shift</kbd> o <kbd>C</kbd> (o el botón CORRER). <b>Disparar:</b> <kbd>X</kbd> o B: Adriana lanza celulares, Alexander dispara cápsulas Holman lanza panes, Genesis lanza bolsas de mercado rojas y Dylan lanza pesas.</div>
@@ -109,6 +116,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>Túneles secretos:</b> si sobre un tubo aparece una flecha ▼, párate encima y presiona <kbd>↓</kbd> para entrar a un minimundo lleno de monedas. Sales por otro tubo más adelante.</div>
 </div>
 </div>
+<p class="ver">Versión 32 · equipos secretos</p>
 <script>
 {
 const cv=document.getElementById('g');let ctx=cv.getContext('2d');
@@ -138,7 +146,7 @@ document.querySelectorAll('.grp').forEach(g=>{
  g.addEventListener('pointermove',e=>{if(!act.has(e.pointerId))return;const k=keyAt(e.clientX,e.clientY);if(k!==act.get(e.pointerId)){act.set(e.pointerId,k);syncPad()}});
  const up=e=>{if(act.delete(e.pointerId))syncPad()};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>g.addEventListener(ev,up));
  g.addEventListener('contextmenu',e=>e.preventDefault())});
-cv.addEventListener('pointerdown',e=>{audioInit();if(state==='title'){const r=cv.getBoundingClientRect(),AV=availList(),n=AV.length;if(n){const cw=Math.min(76,(VW-8)/n),lx=(e.clientX-r.left)/r.width*VW,j=Math.max(0,Math.min(n-1,Math.round((lx-VW/2)/cw+(n-1)/2)));sel=AV[j]}}if(state!=='play')pressed.s=true;cv.focus()});
+cv.addEventListener('pointerdown',e=>{audioInit();if(state==='title'){const r=cv.getBoundingClientRect(),AV=itemsList(),n=AV.length;if(n){const cw=Math.min(76,(VW-8)/n),lx=(e.clientX-r.left)/r.width*VW,j=Math.max(0,Math.min(n-1,Math.round((lx-VW/2)/cw+(n-1)/2)));sel=AV[j]}}if(state!=='play')pressed.s=true;cv.focus()});
 document.getElementById('start').addEventListener('click',()=>{audioInit();pressed.s=true;cv.focus()});
 document.getElementById('restart').addEventListener('click',()=>{audioInit();newGame();cv.focus()});
 document.getElementById('menu').addEventListener('click',()=>{state='title';cv.focus()});
@@ -194,17 +202,19 @@ let RM=null,UM=null,room=null,roomCode='',nick='',lastList=0,lastOpen=0,autoGo=f
 const KEYS={'583934957':[0,1,2,3,4],'-1168176785':[5,6],'-924917740':[6]};function khash(s2){let x=5381;for(const ch of s2)x=(Math.imul(x,33)+ch.codePointAt(0))|0;return x}
 const UNL=new Set();try{localStorage.removeItem('sa_unl');localStorage.removeItem('sa_fon')}catch(e){}
 function availList(){return CH.map((c,i)=>i).filter(i=>UNL.has(i))}
-function lockedC(i){return !UNL.has(i)}
+const TEAMS=[{nom:'EQUIPO 1',ids:[0,1,2,3,4]},{nom:'EQUIPO 2',ids:[5,6]}];
+function itemsList(){const a=availList();TEAMS.forEach((t,k)=>{if(t.ids.some(i=>!UNL.has(i)))a.push(-1-k)});return a}
+function lockedC(i){return i<0||!UNL.has(i)}
 function openUnlock(){const u=document.getElementById('unlock');u.hidden=false;document.getElementById('umsg').textContent='';document.getElementById('umsg').style.color='';document.getElementById('ukey').value='';setTimeout(()=>document.getElementById('ukey').focus(),60)}
 function tryUnlock(){const v=document.getElementById('ukey').value.trim().toLowerCase(),g=KEYS[String(khash(v))],um=document.getElementById('umsg');
  if(g){const nuevos=g.filter(i=>!UNL.has(i));g.forEach(i=>UNL.add(i));SFX.one();
-  um.style.color='#7ee07c';um.textContent=nuevos.length?'¡Desbloqueaste: '+nuevos.map(i=>CH[i].nom).join(', ')+'!':'Esos personajes ya estaban desbloqueados.';if(!UNL.has(sel))sel=availList()[0];if(nuevos.length)sel=nuevos[0];
+  um.style.color='#7ee07c';um.textContent=nuevos.length?'¡Desbloqueaste: '+nuevos.map(i=>CH[i].nom).join(', ')+'!':'Esos personajes ya estaban desbloqueados.';if(!UNL.has(sel))sel=availList()[0];if(nuevos.length)sel=nuevos[0];else if(sel<0)sel=itemsList()[0];
   setTimeout(()=>{document.getElementById('unlock').hidden=true;cv.focus()},1200)}
  else{um.style.color='';um.textContent='Clave incorrecta. Intenta de nuevo.';SFX.hurt();document.getElementById('ukey').select()}}
 document.getElementById('uok').addEventListener('click',tryUnlock);document.getElementById('ucancel').addEventListener('click',()=>{document.getElementById('unlock').hidden=true;cv.focus()});
 document.getElementById('ukey').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();tryUnlock()}if(e.key==='Escape')document.getElementById('unlock').hidden=true});
 document.getElementById('keyBtn').addEventListener('click',()=>{if(state!=='title')state='title';openUnlock()});
-if(!UNL.size)setTimeout(openUnlock,400);else if(!UNL.has(sel))sel=availList()[0];
+sel=itemsList()[0];
 const tmr={},soon=(k,f)=>{if(!tmr[k])tmr[k]=setTimeout(()=>{tmr[k]=0;f()},350)};
 const $=id=>document.getElementById(id),rstat=t=>{$('rstat').textContent=t};
 try{nick=localStorage.getItem('sa_nick')||''}catch(e){}$('nick').value=nick;
@@ -608,7 +618,7 @@ function step(){fr++;
  if(pressed.m)toggleMute();
  if(pressed.rs&&state!=='title'){newGame();for(const k in pressed)delete pressed[k];return}
  if((pressed.p||pressed.s)&&(state==='play'||state==='pause')){state=state==='play'?'pause':'play'}
- else if(state==='title'){const AV=availList();if(AV.length&&!AV.includes(sel))sel=AV[0];const j=AV.indexOf(sel);if(pressed.l&&j>0){sel=AV[j-1];SFX.bump()}if(pressed.r&&j>=0&&j<AV.length-1){sel=AV[j+1];SFX.bump()}if(pressed.s||pressed.j){if(!AV.length||lockedC(sel))openUnlock();else{SFX.power();newGame()}}}
+ else if(state==='title'){const AV=itemsList();if(AV.length&&!AV.includes(sel))sel=AV[0];const j=AV.indexOf(sel);if(pressed.l&&j>0){sel=AV[j-1];SFX.bump()}if(pressed.r&&j>=0&&j<AV.length-1){sel=AV[j+1];SFX.bump()}if(pressed.s||pressed.j){if(!AV.length||lockedC(sel))openUnlock();else{SFX.power();newGame()}}}
  else if(state==='intro'){if(--stT<=0)state='play'}
  else if(state==='pipe'){updatePipe();updateFx()}
  else if(state==='play'){lvT++;updatePlats();updatePlayer();updatePet();if(state==='play'||state==='clear')updateWorld();updateFx();updateCam();
@@ -792,6 +802,13 @@ function macaw(x,y,f,flap,step,sc=1){ctx.save();ctx.translate(x+6*sc,y);ctx.scal
 function soccerBall(x,y,r,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);const g=ctx.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(1,'#cfd3d8');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
  ctx.fillStyle='#1a1a1a';const pent=(px,py,rr2)=>{ctx.beginPath();for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5;ctx.lineTo(px+Math.cos(a)*rr2,py+Math.sin(a)*rr2)}ctx.fill()};pent(0,0,r*.38);for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5;pent(Math.cos(a)*r*.95,Math.sin(a)*r*.95,r*.28)}
  ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=r*.08;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();ctx.restore()}
+function drawTeamTile(i,cx,hw2,on){const t=TEAMS[-1-i],sh=on?Math.sin(fr*.5)*1.2:0,bb=Math.sin(fr*.08)*3;
+ ctx.save();ctx.translate(cx+sh,104+bb);const g=ctx.createRadialGradient(0,0,4,0,0,28);g.addColorStop(0,'rgba(255,204,51,.45)');g.addColorStop(1,'rgba(255,204,51,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,28,0,7);ctx.fill();
+ ctx.strokeStyle='#d9b24a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-6,7,Math.PI,0);ctx.stroke();ctx.fillStyle=lg(-11,-6,11,12,['#ffe07a','#d9a520','#9a6a00']);rr(-11,-6,22,18,3);ctx.fill();
+ circ('#5a3a10',0,1.5,2.4);R('#5a3a10',-1,2,2,5);R('rgba(255,255,255,.45)',-9,-4,3,14);ctx.restore();
+ for(let k=0;k<3;k++){const a=fr*.05+k*2.1;star(cx+Math.cos(a)*24,104+bb+Math.sin(a)*14,1.6,'#fff')}
+ txt(t.nom,cx,140,6,on?'#ffcc33':'#fff','center');txt(t.ids.length+' personajes',cx,154,4,'#fff','center');txt('secretos',cx,163,4,'#fff','center');
+ txt('🔑 TOCA PARA',cx,176,3.6,'#cfe','center');txt('LA CLAVE',cx,185,3.6,'#cfe','center')}
 function drawLockedCard(){ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.ellipse(0,-30,10,13,0,0,7);ctx.fill();rr(-9,-18,18,20,4);ctx.fill();R('rgba(0,0,0,.55)',-7,2,5,10);R('rgba(0,0,0,.55)',2,2,5,10);
  txt('?',0,-38,12,'#ffcc33','center');ctx.fillStyle='#c9a040';rr(-5,-8,10,8,1.5);ctx.fill();ctx.strokeStyle='#c9a040';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,-8,3.2,Math.PI,0);ctx.stroke();circ('#5a3a10',0,-4.5,1)}
 function pug(x,y,f,step,sc=1){ctx.save();ctx.translate(x+6*sc,y-1);ctx.scale(f*sc,sc);const s=Math.floor(step)%2,wg=Math.sin(fr*.5)*.6;
@@ -1012,11 +1029,11 @@ function drawTitle(){camX=fr*.6;const keep=L;L={theme:'day',w:1e9,g:[]};backgrou
  for(let tx=0;tx<26;tx++){const x=tx*T-(camX%T);R('#b8693a',x,200,16,24);R('#3fbf4f',x,200,16,5);R('#2e9a3c',x,205,16,1);R('#7ee07c',x,200,16,1)}
  txt('SÚPER AVENTURA · 3 MUNDOS',VW/2,8,8,'#fff','center');
  R('rgba(10,16,40,.6)',VW/2-130,22,260,20);txt('ESCOGE TU PERSONAJE',VW/2,28,10,'#ffcc33','center');
- const AV=availList(),n=AV.length,cw=Math.min(76,(VW-8)/Math.max(1,n)),hs=Math.min(1.8,cw/42);
- if(!n){R('rgba(10,16,40,.6)',VW/2-120,80,240,70);txt('🔒',VW/2,92,14,'#ffcc33','center');txt('ESCRIBE LA CLAVE PARA',VW/2,118,7,'#fff','center');txt('VER LOS PERSONAJES',VW/2,130,7,'#fff','center')}
+ const AV=itemsList(),n=AV.length,cw=Math.min(76,(VW-8)/Math.max(1,n)),hs=Math.min(1.8,cw/42);
  AV.forEach((i,jj)=>{const cx=VW/2+(jj-(n-1)/2)*cw,on=sel===i,bob=on?Math.sin(fr*.12)*3:0,hw2=cw/2-1;
   if(on){R('rgba(255,204,51,.25)',cx-hw2,48,hw2*2,150);ctx.strokeStyle='#ffcc33';ctx.lineWidth=2;ctx.strokeRect(cx-hw2,48,hw2*2,150);txt('▼',cx,40+Math.sin(fr*.2)*2,8,'#ffcc33','center')}
   else R('rgba(10,16,40,.35)',cx-hw2,48,hw2*2,150);
+  if(i<0){drawTeamTile(i,cx,hw2,on);return}
   ctx.globalAlpha=on?1:.7;ctx.save();ctx.translate(cx,150+bob);ctx.scale(hs,hs);if(i===6&&on&&Math.floor(fr/100)%2)ctx.scale(Math.cos(fr*.2)||.01,1);drawHeroFront(i,0,0,{mouth:on&&(fr>>4)%3===0,wave:on});ctx.restore();ctx.globalAlpha=1;
   const px2=cx-hw2+2,py2=142;if(i===0)eagle(px2,py2-4+(on?Math.sin(fr*.15)*2:0),1,false,fr*.05,.9);else if(i===1)kitty(px2,py2,1,on?fr*.08:0,.9);else if(i===2)baguette(px2,py2+2,1,on?fr*.06:0,.9);else if(i===3)cocker(px2,py2,1,on?fr*.08:0,.9);else if(i===4)fatcat(px2,py2,1,on?fr*.06:0,.8);else if(i===5)pug(px2,py2,1,on?fr*.08:0,.8);else minime(px2,py2-4,1,on?fr*.1:0,1);
   txt(CH[i].nom,cx,158,6,on?'#ffcc33':'#fff','center');txt(CH[i].hab,cx,172,3.6,'#fff','center');txt(CH[i].hab2,cx,182,3.6,'#cfe','center')});
