@@ -27,7 +27,7 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
 - Ajustes de sonido (música y efectos) en el menú y en la pausa; se comparten con el 2D.
 - No se escoge nivel: los mundos se pasan en orden.
 - Ropa y accesorio: los mismos del 2D (👕 Ropa y 🎩 Accesorio en el menú y en la pausa). Lo que se elige en un modo aparece en el otro.
-- Niveles 1-1 La pradera, 1-2 La cueva azul y 1-3 Cielo al atardecer, construidos a partir de los mismos mapas del juego clásico.
+- Mundos con estilo de Colombia: 1-1 El cafetal (matas de café y de plátano, palmas de cera, casas paisas, una chiva, mariposas amarillas y pájaros), 1-2 La mina de sal (estalactitas, vagonetas con sal y luciérnagas) y 1-3 Atardecer en el Caribe (mar con islas, palmeras de coco, casas de colores con buganvilias y guacamayas). Los recorridos son los mismos mapas del juego clásico.
 - Bloques dorados, ladrillos, arepa (crecer), café (lanzar 3), vida extra, tubos (con el tubo secreto), resorte, cañón, plataformas móviles, punto de control, bandera y castillo.
 - Controles (vista de lado):
   - **PC:** A / D o flechas para moverte, Espacio o W para saltar, X para lanzar, Shift para correr.
