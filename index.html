@@ -89,16 +89,19 @@ canvas{touch-action:none}
  .grp.l{left:max(14px,env(safe-area-inset-left));grid-template-columns:repeat(3,52px);grid-template-rows:56px 48px;gap:6px}.grp.l .emo,.grp.l .psh{width:52px;height:48px;font-size:6px}.grp.l .k{width:52px;height:56px;font-size:14px}.grp.l .dn{width:52px;height:48px}
  .grp.r{right:max(14px,env(safe-area-inset-right));grid-template-columns:56px 68px;grid-template-rows:40px 68px;gap:6px}.grp.r .b{width:56px;height:56px}.grp.r .a{width:68px;height:68px}.grp.r .run{height:40px;font-size:8px}
  .grp .k{opacity:var(--po,.4);box-shadow:none!important}.grp .k.on{opacity:min(1,calc(var(--po,.4) + .35))}
- .bar{display:none;position:fixed;z-index:40;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;padding:14px;border:0;border-radius:16px;background:rgba(10,16,40,.94);max-width:80vw;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+ .bar{display:none;position:fixed;z-index:40;top:max(4px,env(safe-area-inset-top));left:max(56px,env(safe-area-inset-left));right:max(56px,env(safe-area-inset-right));margin:0;padding:5px 6px;border:0;border-radius:12px;background:rgba(10,16,40,.78);flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:5px;box-shadow:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+ .bar .btn{font-size:8px!important;padding:6px 8px!important;min-height:0!important;white-space:nowrap;flex:0 0 auto}
  body.barOpen .bar{display:flex}
- .room{position:fixed;z-index:45;inset:4vh 8vw;margin:0;overflow:auto;background:rgba(10,16,40,.97)}
+ .room{position:fixed;z-index:45;top:max(46px,env(safe-area-inset-top));bottom:max(6px,env(safe-area-inset-bottom));right:max(6px,env(safe-area-inset-right));left:auto;width:min(46vw,380px);margin:0;overflow:auto;background:rgba(10,16,40,.9);font-size:13px;padding:10px;touch-action:pan-y}
  #lsMenu{display:block!important;opacity:.55}#menuTog{display:none!important}}
 #menuTog{min-width:150px}.bar .btn:not(#menuTog){display:none}body.barOpen .bar .btn:not(#menuTog){display:inline-flex}body.barOpen #menuTog{background:var(--gold,#ffcc33);color:#1d2b53}
 #ajustes{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.55)}#ajustes[hidden]{display:none}
 .ajb{background:#1d2b53;border-radius:16px;padding:16px 18px;display:grid;gap:12px;min-width:260px;max-width:90vw;max-height:90vh;overflow:auto;color:#fff;font-size:14px}.ajb b{color:var(--gold)}.ajb label{display:grid;gap:4px}.ajb input[type=range]{width:100%}.ajr{display:flex;gap:8px;justify-content:space-between}.ajn{margin:0;font-size:12px;opacity:.8}
 #edMinus,#edPlus{min-width:38px;font-size:16px;padding:4px 10px}#edSz{min-width:44px;text-align:center;color:#fff}#editBar{display:none;position:fixed;z-index:61;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:rgba(10,16,40,.92);color:#ffcc33;padding:8px 10px;border-radius:12px;font:9px 'Press Start 2P',monospace;white-space:nowrap}
 body.editPad #editBar{display:flex}body.editPad .grp .k{opacity:.9!important;outline:2px dashed #ffcc33;outline-offset:2px}
-.grp .k{transform:scale(calc(var(--ps,1) * var(--bs,1)))}body.editPad .grp .k.selb{outline:3px solid #fff!important}.grp .k.cust{opacity:var(--po,.4)}.grp .k.cust.on{opacity:min(1,calc(var(--po,.4) + .35))}.grp .k.cust{position:fixed;margin:0;z-index:31;transform:translate(-50%,-50%) scale(calc(var(--ps,1) * var(--bs,1)))}
+.grp .k{transform:scale(calc(var(--ps,1) * var(--bs,1) * var(--bw,1)),calc(var(--ps,1) * var(--bs,1) * var(--bh,1)))}body.editPad .grp .k.selb{outline:3px solid #fff!important}.grp .k.cust{opacity:var(--po,.4)}.grp .k.cust.on{opacity:min(1,calc(var(--po,.4) + .35))}.grp .k.cust{position:fixed;margin:0;z-index:31;transform:translate(-50%,-50%) scale(calc(var(--ps,1) * var(--bs,1) * var(--bw,1)),calc(var(--ps,1) * var(--bs,1) * var(--bh,1)))}
+
+.k.pau{background:#5a6378;box-shadow:0 5px 0 #2e3442}
 #micFab{position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:42px;height:36px;border:0;border-radius:10px;background:rgba(10,16,40,.7);font-size:18px;touch-action:manipulation}#micFab[hidden]{display:none}#micFab.live{background:#d7263d;animation:micp 1s infinite}@keyframes micp{50%{box-shadow:0 0 0 6px rgba(215,38,61,.35)}}
 #lsMenu{display:none;position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:40px;height:34px;border:0;border-radius:10px;background:rgba(10,16,40,.7);color:#fff;font:14px system-ui;touch-action:manipulation}
 #fsHint{display:none;position:fixed;z-index:42;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(10,16,40,.85);color:#ffcc33;font:9px 'Press Start 2P',monospace;padding:8px 12px;border-radius:10px;pointer-events:none}
@@ -113,7 +116,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 
 <div class="shell"><div class="screen"><div class="unlock" id="unlock" hidden><div class="ub"><b>Equipo secreto</b><p>Escribe la clave del equipo para desbloquearlo</p><input id="ukey" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave" aria-label="Clave"><div class="rrow ucen"><button class="btn sala" id="uok">Desbloquear</button><button class="btn" id="ucancel">Cancelar</button></div><p id="umsg" class="umsg"></p></div></div><canvas id="g" aria-label="Juego de plataformas" tabindex="0"></canvas></div>
 <div class="pad" id="pad"><div class="grp l"><button class="k" data-k="l" aria-label="Izquierda">◀</button><button class="k" data-k="r" aria-label="Derecha">▶</button><button class="k up" data-k="u" aria-label="Arriba">▲</button><button class="k dn" data-k="d" aria-label="Agacharse">▼</button></div>
-<div class="grp r"><button class="k run" data-k="c" aria-label="Correr">CORRER</button><button class="k b" data-k="b" aria-label="Disparar">B</button><button class="k a" data-k="j" aria-label="Saltar">A</button></div></div>
+<div class="grp r"><button class="k run pau" data-k="p" aria-label="Pausa">⏸ PAUSA</button><button class="k b" data-k="b" aria-label="Disparar">B</button><button class="k a" data-k="j" aria-label="Saltar">A</button></div></div>
 <button id="lsMenu" aria-label="Menú">☰</button><button id="micFab" hidden aria-label="Micrófono">🎙️</button><div id="fsHint">Toca la pantalla para jugar en pantalla completa</div><div id="ajustes" hidden><div class="ajb"><b>⚙ Ajustes de botones</b>
 <button class="btn" id="ajMove">✥ Mover botones de juego</button><p class="ajn" id="ajNote"></p>
 <label>Tamaño de todos los botones <span id="ajSzV">100%</span><input type="range" id="ajSz" min="70" max="150" step="5" value="100"></label>
@@ -136,7 +139,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <p class="rstat" style="opacity:.8;font-size:14px">Tus compañeros entran con su propia cuenta de Claude. Si el link no les abre, pídele al dueño del juego que los agregue en «Compartir».</p></div>
 </div>
 <details class="howto"><summary>Cómo jugar</summary><div class="help">
-<div><b>Súper Bombas:</b> muévete con las flechas (en el celular ◀ ▲ ▶ ▼) y pon bombas con <kbd>Espacio</kbd>, <kbd>X</kbd>, A o B. La explosión sale en cruz, rompe ladrillos y suelta poderes: fuego (más alcance), bomba (más bombas), patineta (más velocidad), refresco (+bomba y +fuego), café (+2 bombas), KI (10 s invencible con fuego máximo), moneda (+500), reloj (+30 s), guante (levanta y lanza bombas), bota (patea bombas caminando hacia ellas) control remoto (la bomba explota cuando oprimes CORRER / C), fuego máximo, bomba perforadora (atraviesa ladrillos), chaleco invencible y calavera (maldición al azar por 10 s: lento, rapidísimo, sin bombas o fuego corto). En Batalla eliges arena (jardín, fábrica de cintas, portales, trampolines o noche) y la dificultad de la computadora; al final del tiempo caen bloques de presión. En una sala, el creador escoge la arena y al iniciar entran todos a la misma batalla. En <b>Aventura</b> vence a todos los enemigos y entra por la puerta de SALIDA; en <b>Batalla</b> gana el último en pie y con 2 rondas eres campeón. El botón «Juegos» vuelve al menú.</div>
+<div><b>Súper Bombas:</b> muévete con las flechas (en el celular ◀ ▲ ▶ ▼) y pon bombas con <kbd>Espacio</kbd>, <kbd>X</kbd>, A o B. La explosión sale en cruz, rompe ladrillos y suelta poderes: fuego (más alcance), bomba (más bombas), patineta (más velocidad), refresco (+bomba y +fuego), café (+2 bombas), KI (10 s invencible con fuego máximo), moneda (+500), reloj (+30 s), guante (levanta y lanza bombas), bota (patea bombas caminando hacia ellas) control remoto (la bomba explota cuando oprimes B o la tecla C), fuego máximo, bomba perforadora (atraviesa ladrillos), chaleco invencible y calavera (maldición al azar por 10 s: lento, rapidísimo, sin bombas o fuego corto). En Batalla eliges arena (jardín, fábrica de cintas, portales, trampolines o noche) y la dificultad de la computadora; al final del tiempo caen bloques de presión. En una sala, el creador escoge la arena y al iniciar entran todos a la misma batalla. En <b>Aventura</b> vence a todos los enemigos y entra por la puerta de SALIDA; en <b>Batalla</b> gana el último en pie y con 2 rondas eres campeón. El botón «Juegos» vuelve al menú.</div>
 <div><b>Sala multijugador:</b> crea una sala y oprime «Copiar invitación» o «Enviar por WhatsApp». Tus compañeros abren el link con su cuenta y entran directo a tu sala y a tu nivel. Las salas abiertas también aparecen en la lista para unirse con un toque.</div>
 <div><b>En el celular:</b> gira el teléfono a lo horizontal para ver la pantalla grande con los botones a los lados. Puedes deslizar el dedo entre ◀ y ▶ sin levantarlo.</div>
 <div><b>Música:</b> cada nivel tiene su propia canción, con bajo y batería; el mundo secreto tiene la suya. Se apaga con el botón Sonido o la tecla <kbd>M</kbd>.</div>
@@ -151,7 +154,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>Túneles secretos:</b> si sobre un tubo aparece una flecha ▼, párate encima y presiona <kbd>↓</kbd> para entrar a un minimundo lleno de monedas. Sales por otro tubo más adelante.</div>
 </div>
 </div></details>
-<p class="ver">Versión 57 · voz en la sala multijugador</p>
+<p class="ver">Versión 59 · Dylan en el equipo de Fonchis y menú horizontal compacto</p>
 <script>
 {
 const cv=document.getElementById('g');let ctx=cv.getContext('2d');
@@ -236,10 +239,10 @@ function peerRooms(){const PRE='superaventura-v1-';
    asHost()})}}
 const GAME_URL='https://claude.ai/artifact/X3bP5UtHDweFYG916GjBnb';
 let RM=null,UM=null,room=null,roomCode='',nick='',lastList=0,lastOpen=0,autoGo=false;const ghosts=new Map(),nameOf={};
-const KEYS={'583934957':[0,1,2,3,4],'-1168176785':[5,6,7,8],'-924917740':[6]};function khash(s2){let x=5381;for(const ch of s2)x=(Math.imul(x,33)+ch.codePointAt(0))|0;return x}
+const KEYS={'583934957':[0,1,2,3,4],'-1168176785':[4,5,6,7,8],'-924917740':[6]};function khash(s2){let x=5381;for(const ch of s2)x=(Math.imul(x,33)+ch.codePointAt(0))|0;return x}
 const UNL=new Set();try{localStorage.removeItem('sa_unl');localStorage.removeItem('sa_fon')}catch(e){}
 function availList(){return CH.map((c,i)=>i).filter(i=>UNL.has(i))}
-const TEAMS=[{nom:'EQUIPO 1',ids:[0,1,2,3,4]},{nom:'EQUIPO 2',ids:[5,6,7,8]}];
+const TEAMS=[{nom:'EQUIPO 1',ids:[0,1,2,3,4]},{nom:'EQUIPO 2',ids:[4,5,6,7,8]}];
 function itemsList(){const a=availList();TEAMS.forEach((t,k)=>{if(t.ids.some(i=>!UNL.has(i)))a.push(-1-k)});return a}
 function lockedC(i){return i<0||!UNL.has(i)}
 function openUnlock(){const u=document.getElementById('unlock');u.hidden=false;document.getElementById('umsg').textContent='';document.getElementById('umsg').style.color='';document.getElementById('ukey').value='';setTimeout(()=>document.getElementById('ukey').focus(),60)}
@@ -369,29 +372,37 @@ addEventListener('pointerdown',e=>{if(isLand()&&!inFS()&&!e.target.closest('#lsM
 document.getElementById('lsMenu').addEventListener('click',e=>{e.stopPropagation();const rm=document.getElementById('room');if(rm&&!rm.hidden){rm.hidden=true;document.body.classList.remove('barOpen');return}document.body.classList.toggle('barOpen')});
 document.querySelector('.bar').addEventListener('click',e=>{const bt=e.target.closest('.btn');if(bt&&bt.id!=='menuTog'&&bt.id!=='roomBtn'&&bt.id!=='mute')setTimeout(()=>document.body.classList.remove('barOpen'),150)});
 /* ---------- ajustes de botones ---------- */
-const PADK='sa_pad2';let PADS={pos:{},sc:100,op:40,bs:{}};try{const v=JSON.parse(localStorage.getItem(PADK)||'null');if(v)PADS=Object.assign(PADS,v);PADS.bs=PADS.bs||{}}catch(_){}
+const PADK='sa_pad2';let PADS={pos:{},sc:100,op:40,bs:{},bw:{},bh:{}};try{const v=JSON.parse(localStorage.getItem(PADK)||'null');if(v)PADS=Object.assign(PADS,v);PADS.bs=PADS.bs||{};PADS.bw=PADS.bw||{};PADS.bh=PADS.bh||{}}catch(_){}
 const savePad=()=>{try{localStorage.setItem(PADK,JSON.stringify(PADS))}catch(_){}};
 function applyPad(){const r=document.documentElement.style;r.setProperty('--ps',PADS.sc/100);r.setProperty('--po',PADS.op/100);const land=isLand(),pos=PADS.pos[land?'L':'P']||{};
- document.querySelectorAll('.grp [data-k]').forEach(b=>{b.style.setProperty('--bs',(PADS.bs[b.dataset.k]||100)/100);const q=pos[b.dataset.k];if(q){b.classList.add('cust');b.style.left=q[0]+'%';b.style.top=q[1]+'%'}else{b.classList.remove('cust');b.style.left='';b.style.top=''}});
+ document.querySelectorAll('.grp [data-k]').forEach(b=>{b.style.setProperty('--bs',(PADS.bs[b.dataset.k]||100)/100);b.style.setProperty('--bw',PADS.bw[b.dataset.k]||1);b.style.setProperty('--bh',PADS.bh[b.dataset.k]||1);const q=pos[b.dataset.k];if(q){b.classList.add('cust');b.style.left=q[0]+'%';b.style.top=q[1]+'%'}else{b.classList.remove('cust');b.style.left='';b.style.top=''}});
  const sz=document.getElementById('ajSz'),op=document.getElementById('ajOp');sz.value=PADS.sc;op.value=PADS.op;document.getElementById('ajSzV').textContent=PADS.sc+'%';document.getElementById('ajOpV').textContent=PADS.op+'%'}
 const aj=document.getElementById('ajustes');
-document.getElementById('ajBtn').addEventListener('click',()=>{document.getElementById('ajNote').textContent='Toca «Mover»: arrastra cada botón con el dedo y, si tocas uno, puedes agrandarlo (+) o achicarlo (−). '+(isLand()?'(Se guarda para el celular de lado.)':'(Se guarda para el celular derecho; de lado tiene su propia ubicación.)');aj.hidden=false;document.body.classList.remove('barOpen')});
+document.getElementById('ajBtn').addEventListener('click',()=>{document.getElementById('ajNote').textContent='Toca «Mover»: arrastra cada botón con un dedo. Para cambiar su forma, toca el botón y luego estíralo o encógelo con dos dedos (de lado = ancho, arriba/abajo = alto). También puedes usar + y −. '+(isLand()?'(Se guarda para el celular de lado.)':'(Se guarda para el celular derecho; de lado tiene su propia ubicación.)');aj.hidden=false;document.body.classList.remove('barOpen')});
 document.getElementById('ajClose').addEventListener('click',()=>{aj.hidden=true;cv.focus()});
 document.getElementById('ajSz').addEventListener('input',e=>{PADS.sc=+e.target.value;savePad();applyPad()});
 document.getElementById('ajOp').addEventListener('input',e=>{PADS.op=+e.target.value;savePad();applyPad()});
-const resetPad=()=>{PADS={pos:{},sc:100,op:40,bs:{}};savePad();applyPad()};
-document.getElementById('ajReset').addEventListener('click',resetPad);document.getElementById('edReset').addEventListener('click',()=>{delete PADS.pos[isLand()?'L':'P'];PADS.bs={};savePad();applyPad();selB(null)});
-let selK=null;const KN={l:'◀',r:'▶',u:'▲',d:'▼',c:'CORRER',b:'B',j:'A'};
-function selB(k){selK=k;document.querySelectorAll('.grp [data-k]').forEach(b=>b.classList.toggle('selb',b.dataset.k===k));document.getElementById('edTxt').textContent=k?'Botón '+(KN[k]||k)+':':'Arrastra o toca un botón';document.getElementById('edSz').textContent=k?(PADS.bs[k]||100)+'%':'—'}
+const resetPad=()=>{PADS={pos:{},sc:100,op:40,bs:{},bw:{},bh:{}};savePad();applyPad()};
+document.getElementById('ajReset').addEventListener('click',resetPad);document.getElementById('edReset').addEventListener('click',()=>{delete PADS.pos[isLand()?'L':'P'];PADS.bs={};PADS.bw={};PADS.bh={};savePad();applyPad();selB(null)});
+let selK=null;const KN={l:'◀',r:'▶',u:'▲',d:'▼',p:'PAUSA',b:'B',j:'A'};
+function selB(k){selK=k;document.querySelectorAll('.grp [data-k]').forEach(b=>b.classList.toggle('selb',b.dataset.k===k));document.getElementById('edTxt').textContent=k?'Botón '+(KN[k]||k)+':':'Arrastra, o usa dos dedos para estirar';document.getElementById('edSz').textContent=k?(PADS.bs[k]||100)+'%'+((PADS.bw[k]||1)!==1||(PADS.bh[k]||1)!==1?' ↔'+Math.round((PADS.bw[k]||1)*100)+' ↕'+Math.round((PADS.bh[k]||1)*100):''):'—'}
 const bump2=d=>{if(!selK)return;PADS.bs[selK]=Math.max(50,Math.min(220,(PADS.bs[selK]||100)+d));savePad();applyPad();selB(selK)};
 document.getElementById('edMinus').addEventListener('click',()=>bump2(-10));document.getElementById('edPlus').addEventListener('click',()=>bump2(10));
 document.getElementById('menuTog').addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('barOpen');e.currentTarget.setAttribute('aria-expanded',document.body.classList.contains('barOpen'))});
 let edPaused=false;document.getElementById('ajMove').addEventListener('click',()=>{aj.hidden=true;document.body.classList.add('editPad');edPaused=state==='play';if(edPaused)pressed.p=true});
 document.getElementById('edDone').addEventListener('click',()=>{document.body.classList.remove('editPad');selB(null);if(edPaused&&state==='pause')pressed.p=true;edPaused=false;cv.focus()});
-{let drag=null;addEventListener('pointerdown',e=>{if(!document.body.classList.contains('editPad'))return;const b=e.target.closest&&e.target.closest('.grp [data-k]');if(!b)return;e.preventDefault();e.stopPropagation();const r=b.getBoundingClientRect();selB(b.dataset.k);drag={b,id:e.pointerId,ox:e.clientX-(r.left+r.width/2),oy:e.clientY-(r.top+r.height/2)};
+{let drag=null,pinch=null;const pts=new Map();const isEd=()=>document.body.classList.contains('editPad');
+ const startPinch=()=>{const k=selK;if(!k||pts.size<2)return;const[a,b2]=[...pts.values()];pinch={k,dx:Math.abs(a.x-b2.x),dy:Math.abs(a.y-b2.y),w:PADS.bw[k]||1,h:PADS.bh[k]||1};drag=null};
+ addEventListener('pointerdown',e=>{if(!isEd())return;if(e.target.closest&&e.target.closest('#editBar,#ajustes'))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});e.preventDefault();e.stopPropagation();
+  if(pts.size>=2){startPinch();return}
+  const b=e.target.closest&&e.target.closest('.grp [data-k]');if(!b)return;e.stopPropagation();selB(b.dataset.k);const r=b.getBoundingClientRect();drag={b,id:e.pointerId,ox:e.clientX-(r.left+r.width/2),oy:e.clientY-(r.top+r.height/2)};
   if(!b.classList.contains('cust')){b.classList.add('cust');b.style.left=((r.left+r.width/2)/innerWidth*100)+'%';b.style.top=((r.top+r.height/2)/innerHeight*100)+'%'}},true);
- addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const x=Math.max(3,Math.min(97,(e.clientX-drag.ox)/innerWidth*100)),y=Math.max(4,Math.min(96,(e.clientY-drag.oy)/innerHeight*100));drag.b.style.left=x+'%';drag.b.style.top=y+'%'},true);
- const end=e=>{if(!drag||e.pointerId!==drag.id)return;const ok=isLand()?'L':'P',L=PADS.pos[ok]=PADS.pos[ok]||{};L[drag.b.dataset.k]=[parseFloat(drag.b.style.left),parseFloat(drag.b.style.top)];savePad();drag=null};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true)}
+ addEventListener('pointermove',e=>{if(!isEd()||!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});e.preventDefault();
+  if(pinch&&pts.size>=2){const[a,b2]=[...pts.values()],dx=Math.abs(a.x-b2.x),dy=Math.abs(a.y-b2.y),cl=v=>Math.max(.4,Math.min(3,v));
+   PADS.bw[pinch.k]=+cl(pinch.w*(dx+40)/(pinch.dx+40)).toFixed(2);PADS.bh[pinch.k]=+cl(pinch.h*(dy+40)/(pinch.dy+40)).toFixed(2);applyPad();selB(pinch.k);return}
+  if(!drag||e.pointerId!==drag.id)return;const x=Math.max(3,Math.min(97,(e.clientX-drag.ox)/innerWidth*100)),y=Math.max(4,Math.min(96,(e.clientY-drag.oy)/innerHeight*100));drag.b.style.left=x+'%';drag.b.style.top=y+'%'},true);
+ const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pinch){if(pts.size<2){savePad();pinch=null}return}
+  if(!drag||e.pointerId!==drag.id)return;const ok=isLand()?'L':'P',L=PADS.pos[ok]=PADS.pos[ok]||{};L[drag.b.dataset.k]=[parseFloat(drag.b.style.left),parseFloat(drag.b.style.top)];savePad();drag=null};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true)}
 ['resize','orientationchange'].forEach(ev=>addEventListener(ev,()=>setTimeout(()=>{applyPad();},150)));setTimeout(applyPad,50);
 /* ---------- voz en sala (walkie-talkie por el servidor de la sala) ---------- */
 const VOX={on:false,listen:true,stream:null,src:null,proc:null,buf:[],hang:0,seq:0,next:{},talk:{},vol:1};
@@ -1790,7 +1801,7 @@ function guestStep(){B.t++;const h=room&&room.connected()?hostPeer():null,bs=h&&
  if(me&&me.alive&&B.ph==='play'){let dx=0,dy=0;if(me.jump)jumpTick(me);else{if(pressed.l)me.last='l';if(pressed.r)me.last='r';if(pressed.u)me.last='u';if(pressed.d)me.last='d';
    const held={l:K.l,r:K.r,u:K.u,d:K.d};let d=held[me.last]?me.last:['u','d','l','r'].find(k=>held[k]);if(d){dx=d==='l'?-1:d==='r'?1:0;dy=d==='u'?-1:d==='d'?1:0}
    me.walk=!!(dx||dy);const esp=me.sp+(me.ki>0?.35:0);if(me.walk){me.dir=dx<0?'l':dx>0?'r':dy<0?'u':'d';me.ph+=.22*esp;moveEnt(me,dx,dy,esp,false)}gimmick(me)}
-  if(pressed.bomb||pressed.b||(pressed.j&&!pressed.upk))NET.bc++;if(pressed.c)NET.dc++}
+  if(pressed.bomb||(pressed.b&&!me.remote)||(pressed.j&&!pressed.upk))NET.bc++;if(pressed.c||(pressed.b&&me.remote))NET.dc++}
  if(B.t%3===0&&me)room.presence({bx:{x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,d:me.dir,w:me.walk?1:0,bc:NET.bc,dc:NET.dc,z:Math.round(me.jz||0),rd:B.round}}).catch(()=>{})}
 
 function canSlide(x,y){if(x<1||y<1||x>BW-2||y>BH-2)return false;if(B.g[y][x]!==0||bombAt(x,y))return false;if(B.P.some(q=>q.alive&&tOf(q)[0]===x&&tOf(q)[1]===y))return false;if(B.en.some(e=>e.alive&&tOf(e)[0]===x&&tOf(e)[1]===y))return false;return true}
@@ -1843,8 +1854,8 @@ function bombStep(){B.t++;const P0=B.P[0];
   if(pl.net){netInput(pl)}else if(pl.jump){jumpTick(pl)}else{
   if(!pl.cpu){if(pressed.l)pl.last='l';if(pressed.r)pl.last='r';if(pressed.u)pl.last='u';if(pressed.d)pl.last='d';
    const held={l:K.l,r:K.r,u:K.u,d:K.d};let d=held[pl.last]?pl.last:['u','d','l','r'].find(k=>held[k]);if(d){dx=d==='l'?-1:d==='r'?1:0;dy=d==='u'?-1:d==='d'?1:0}
-   if(pressed.bomb||pressed.b||(pressed.j&&!pressed.upk))bombAction(pl);
-   if(pressed.c&&pl.remote){const mine=B.bombs.filter(b=>b.own===pl);if(mine.length){mine[0].t=1}}
+   if(pressed.bomb||(pressed.b&&!pl.remote)||(pressed.j&&!pressed.upk))bombAction(pl);
+   if((pressed.c||pressed.b)&&pl.remote){const mine=B.bombs.filter(b=>b.own===pl);if(mine.length){mine[0].t=1}}
    if(pl.kick&&(dx||dy)){const[cx,cy]=tOf(pl),mx=cx*TS+8,my=cy*TS+8,bm=bombAt(cx+dx,cy+dy);if(bm&&!bm.slide&&Math.abs(dx?pl.y-my:pl.x-mx)<3&&Math.abs(dx?pl.x-mx:pl.y-my)<=pl.sp+.5&&canSlide(cx+dx+dx,cy+dy+dy)){bm.slide=[dx,dy];bm.off=0;bm.kicked=1;snd(300,.08,'square',150,.05)}}}
   else{if(pl.th>0)pl.th--;const[tx,ty]=tOf(pl);if(pl.ai){const gx=pl.ai.tx*TS+8,gy=pl.ai.ty*TS+8;if(Math.abs(gx-pl.x)<=pl.sp&&Math.abs(gy-pl.y)<=pl.sp){pl.x=gx;pl.y=gy;pl.ai=null;botThink(pl)}else{dx=Math.sign(gx-pl.x);dy=dx?0:Math.sign(gy-pl.y);
      if(pl.th===0){pl.th=15;const D=dMap();if(D[pl.ai.ty*BW+pl.ai.tx]&&!D[ty*BW+tx]&&Math.abs(gx-pl.x)+Math.abs(gy-pl.y)>6)pl.ai={tx,ty}}}}
@@ -1853,7 +1864,7 @@ function bombStep(){B.t++;const P0=B.P[0];
   gimmick(pl)}
   const[tx,ty]=tOf(pl),key=ty*BW+tx,it=B.items[key];
   if(it&&it!=='x'&&B.g[ty][tx]===0){delete B.items[key];if(it==='F')pl.rng=Math.min(8,pl.rng+1);else if(it==='B')pl.max=Math.min(8,pl.max+1);else if(it==='S')pl.sp=Math.min(1.55,pl.sp+.2);else if(it==='G')pl.glove=true;else if(it==='K')pl.kick=true;else if(it==='R')pl.remote=true;else if(it==='M')pl.rng=8;else if(it==='P')pl.pierce=true;else if(it==='I'){pl.inv=600;pl.vest=600}else if(it==='Z'){pl.rng=Math.min(8,pl.rng+1);pl.max=Math.min(8,pl.max+1)}else if(it==='A'){pl.max=Math.min(8,pl.max+2)}else if(it==='Q'){pl.ki=600;pl.inv=Math.max(pl.inv,600)}else if(it==='O'){B.score+=500}else if(it==='T'){B.time+=30*60}else if(it==='C'){pl.curse={k:['lento','rapido','nobomb','corto'][Math.floor(Math.random()*4)],t:600}}else if(it==='V'){B.lives++;SFX.one()}
-   if(!pl.cpu){SFX.power();popTxt(pl.x,pl.y-14,{F:'+FUEGO',B:'+BOMBA',V:'+1 VIDA',G:'¡GUANTE! A/B: LEVANTA Y LANZA',K:'¡PATADA! EMPUJA BOMBAS',R:'¡CONTROL REMOTO! CORRER = DETONAR',M:'¡FUEGO MÁXIMO!',P:'¡BOMBA PERFORADORA!',I:'¡CHALECO INVENCIBLE!',C:'¡CALAVERA! MALDICIÓN',Z:'¡REFRESCO! +BOMBA +FUEGO',A:'¡CAFÉ! +2 BOMBAS',Q:'¡KI AL MÁXIMO!',O:'+500',T:'+30 SEGUNDOS',S:'¡PATINETA! +VELOCIDAD'}[it]);B.score+=50}else snd(800,.08,'square',1200,.03)}
+   if(!pl.cpu){SFX.power();popTxt(pl.x,pl.y-14,{F:'+FUEGO',B:'+BOMBA',V:'+1 VIDA',G:'¡GUANTE! A/B: LEVANTA Y LANZA',K:'¡PATADA! EMPUJA BOMBAS',R:'¡CONTROL REMOTO! B = DETONAR',M:'¡FUEGO MÁXIMO!',P:'¡BOMBA PERFORADORA!',I:'¡CHALECO INVENCIBLE!',C:'¡CALAVERA! MALDICIÓN',Z:'¡REFRESCO! +BOMBA +FUEGO',A:'¡CAFÉ! +2 BOMBAS',Q:'¡KI AL MÁXIMO!',O:'+500',T:'+30 SEGUNDOS',S:'¡PATINETA! +VELOCIDAD'}[it]);B.score+=50}else snd(800,.08,'square',1200,.03)}
   if(fireAt(tx,ty)&&pl.inv<=0&&!(pl.jz>6))killP(pl)}
  // bombas
  for(const b of[...B.bombs]){if(B.gm==='conv'&&!b.slide){const c=B.spec[b.ty*BW+b.tx];if(c&&c.t==='c'&&canSlide(b.tx+c.d[0],b.ty+c.d[1])&&B.t%2===0){b.slide=c.d;b.off=0}}if(b.slide){if(b.off===0&&!canSlide(b.tx+b.slide[0],b.ty+b.slide[1])){b.slide=null}else{b.off+=B.gm==='conv'&&!b.kicked?1:3;if(b.off>=16){b.tx+=b.slide[0];b.ty+=b.slide[1];b.off=0}}}if(--b.t<=0&&B.bombs.includes(b))explode(b)}
