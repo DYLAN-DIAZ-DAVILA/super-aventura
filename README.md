@@ -33,6 +33,9 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
   - **PC:** A / D o flechas para moverte, Espacio o W para saltar, X para lanzar, Shift para correr.
   - **Celular:** palanca táctil y botones.
   - También funciona con **mando**.
+- **Ambiente:** sombras (también en calidad baja), rayos de sol, hojas que se lleva el viento, árboles y nubes que se mueven.
+- **Proteína (KI):** onda amarilla de poder alrededor del personaje y música movida mientras dura.
+- **Águila blanca:** el enemigo volador y la mascota de Adriana son un águila blanca con alas de plumas y pico amarillo.
 - **Mascotas:** cada personaje lleva la misma mascota del 2D (águila blanca, gatico, pan francés, cocker, gato gordito, pug, mini personita y shih tzu) que lo sigue; el águila vuela cuando saltas. Yefreed no lleva mascota, igual que en el 2D.
 - Necesita abrirse desde internet (GitHub Pages) o desde un servidor local. Si se abre con doble clic, el navegador bloquea las fotos de las caras.
 

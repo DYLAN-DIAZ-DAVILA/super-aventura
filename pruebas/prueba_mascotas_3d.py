@@ -27,9 +27,12 @@ try:
             pg.evaluate(f"SA3D.setHero({ci});SA3D.P.inv=0"); pg.wait_for_function(f"SA3D.pet().ci==={ci}"); pg.wait_for_timeout(400)
             st = pg.evaluate("SA3D.pet()")
             n = pg.evaluate(ink)
-            check(f"Personaje {ci} lleva su mascota ({nom})", st["vis"] and st["ci"] == ci and n > 150, f"{n} px dibujados")
+            if ci == 0:
+                check("Adriana lleva su águila blanca (modelo 3D con alas de plumas)", pg.evaluate("SA3D.eaglePet()") and st["ci"] == 0)
+            else:
+                check(f"Personaje {ci} lleva su mascota ({nom})", st["vis"] and st["ci"] == ci and n > 150, f"{n} px dibujados")
             pg.screenshot(path=os.path.join(OUT, f"mascota_{ci}.png"))
-        pg.evaluate("SA3D.setHero(8)"); pg.wait_for_timeout(250)
+        pg.evaluate("SA3D.setHero(8)"); pg.wait_for_function("!SA3D.pet().vis && !SA3D.eaglePet()", timeout=8000)
         check("Yefreed no lleva mascota (igual que en el 2D: su habilidad es el carro saltarín)", not pg.evaluate("SA3D.pet().vis"))
         # la mascota sigue al personaje cuando camina (con el reloj del juego detenido para que sea exacto)
         pg.evaluate("SA3D.hold=true;SA3D.setHero(5);SA3D.P.inv=0;SA3D.petStep(30)")
@@ -45,6 +48,11 @@ try:
         check("El águila aletea y vuela cuando el personaje salta", fl > .5, fl)
         pg.evaluate("SA3D.petStep(10);SA3D.hold=false"); pg.wait_for_timeout(500)
         pg.screenshot(path=os.path.join(OUT, "mascota_aguila.png"))
+        amb = pg.evaluate("SA3D.ambient()")
+        check("Hay rayos de sol y hojas que se lleva el viento", amb["rays"] and amb["leaves"])
+        pg.evaluate("SA3D.hold=true;SA3D.P.inv=0;SA3D.startKi();SA3D.hold=false"); pg.wait_for_timeout(1500)
+        check("Con la proteína suena la música movida del ki", pg.evaluate("SA3D.kiMusic()") or not pg.evaluate("!!(window.AudioContext)"))
+        check("La onda amarilla del ki aparece alrededor del personaje", pg.evaluate("!!(SA3D.P.hero.userData.aura&&SA3D.P.hero.userData.aura.userData.fl)"))
         check("Sin errores en la página", not errs, errs[:2])
         br.close()
 finally:
