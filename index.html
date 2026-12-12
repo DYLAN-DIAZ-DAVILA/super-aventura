@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0f1530">
 <title>Súper Aventura</title>
 <meta name="claude:search" content="Juego de plataformas retro de desplazamiento lateral, al estilo de los clásicos de 8 y 16 bits. Se corre, se salta sobre enemigos, se rompen bloques y se recogen monedas a lo largo de cuatro niveles del Mundo 1: pradera, cueva, cielo al atardecer y castillo con lava y jefe final. Controles de teclado y botones táctiles para móvil.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,11 +79,22 @@ canvas{touch-action:none}
  .bar .btn{font-size:9px;padding:9px 10px;min-height:40px}}
 @media (max-width:460px){.grp.l .emo,.grp.l .psh{width:54px;height:46px;font-size:6px}.wrap{padding-inline:8px}.shell{padding:8px;column-gap:6px}.grp.l{grid-template-columns:repeat(3,54px);grid-template-rows:56px 46px;gap:5px}.grp.l .k{width:54px;height:56px;font-size:13px}.grp.l .dn{width:54px;height:46px}
  .grp.r{grid-template-columns:56px 68px;grid-template-rows:40px 68px;gap:6px}.grp.r .b{width:56px;height:56px}.grp.r .a{width:68px;height:68px}.grp.r .run{height:40px;font-size:8px}.btn{font-size:10px;padding:10px}}
-@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){.wrap{padding:6px 8px 20px}h1,.sub,.logo{display:none}
- .shell{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"l s r" "room room room" "bar bar bar";padding:8px;border-radius:16px;align-items:center;column-gap:10px}
- .screen{padding:4px}canvas{width:auto;max-width:100%;max-height:calc(100svh - 28px);margin:0 auto}.grp{margin-top:0}
- .grp.l{grid-template-columns:repeat(3,50px);grid-template-rows:54px 46px;gap:5px}.grp.l .emo,.grp.l .psh{width:50px;height:46px;font-size:6px}.grp.l .k{width:50px;height:54px;font-size:13px}.grp.l .dn{width:50px;height:46px}
- .grp.r{grid-template-columns:54px 64px;grid-template-rows:40px 64px;gap:6px}.grp.r .b{width:54px;height:54px}.grp.r .a{width:64px;height:64px}.grp.r .run{height:40px;font-size:8px}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{touch-action:none;position:fixed;inset:0;width:100%}
+ .wrap{padding:0;margin:0;max-width:none}h1,.sub,.logo,.howto,.ver{display:none}
+ .shell{position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;box-sizing:border-box;border-radius:0;box-shadow:none;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:100%;grid-template-areas:"l s r";align-items:center;column-gap:8px;
+  padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .screen{padding:0;align-self:center}canvas{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:0 auto;display:block}
+ .grp{margin-top:0;align-self:center}
+ .grp.l{grid-template-columns:repeat(3,52px);grid-template-rows:56px 48px;gap:6px}.grp.l .emo,.grp.l .psh{width:52px;height:48px;font-size:6px}.grp.l .k{width:52px;height:56px;font-size:14px}.grp.l .dn{width:52px;height:48px}
+ .grp.r{grid-template-columns:56px 68px;grid-template-rows:40px 68px;gap:6px}.grp.r .b{width:56px;height:56px}.grp.r .a{width:68px;height:68px}.grp.r .run{height:40px;font-size:8px}
+ .bar{display:none;position:fixed;z-index:40;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;padding:14px;border:0;border-radius:16px;background:rgba(10,16,40,.94);max-width:80vw;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+ body.barOpen .bar{display:flex}
+ .room{position:fixed;z-index:45;inset:4vh 8vw;margin:0;overflow:auto;background:rgba(10,16,40,.97)}
+ #lsMenu{display:block!important}}
+#lsMenu{display:none;position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:40px;height:34px;border:0;border-radius:10px;background:rgba(10,16,40,.7);color:#fff;font:14px system-ui;touch-action:manipulation}
+#fsHint{display:none;position:fixed;z-index:42;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(10,16,40,.85);color:#ffcc33;font:9px 'Press Start 2P',monospace;padding:8px 12px;border-radius:10px;pointer-events:none}
+body.fsAsk #fsHint{display:block}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin-top:22px;font-size:15px}
 .help b{color:var(--gold);font-weight:800}
 .help div{background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px}
@@ -94,7 +106,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div class="shell"><div class="screen"><div class="unlock" id="unlock" hidden><div class="ub"><b>Equipo secreto</b><p>Escribe la clave del equipo para desbloquearlo</p><input id="ukey" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave" aria-label="Clave"><div class="rrow ucen"><button class="btn sala" id="uok">Desbloquear</button><button class="btn" id="ucancel">Cancelar</button></div><p id="umsg" class="umsg"></p></div></div><canvas id="g" aria-label="Juego de plataformas" tabindex="0"></canvas></div>
 <div class="pad" id="pad"><div class="grp l"><button class="k" data-k="l" aria-label="Izquierda">◀</button><button class="k" data-k="r" aria-label="Derecha">▶</button><button class="k up" data-k="u" aria-label="Arriba">▲</button><button class="k dn" data-k="d" aria-label="Agacharse">▼</button><button class="k emo" data-k="e" aria-label="Emote: bailar">EMOTE</button></div>
 <div class="grp r"><button class="k run" data-k="c" aria-label="Correr">CORRER</button><button class="k b" data-k="b" aria-label="Disparar">B</button><button class="k a" data-k="j" aria-label="Saltar">A</button></div></div>
-<div class="bar"><button class="btn" id="start">▶ Jugar / Pausa</button><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Juegos</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
+<button id="lsMenu" aria-label="Menú">☰</button><div id="fsHint">Toca la pantalla para jugar en pantalla completa</div><div class="bar"><button class="btn" id="start">▶ Jugar / Pausa</button><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Juegos</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
 <div class="room" id="room" hidden>
 <p id="acct" class="rstat"></p>
 <div id="outroom"><button class="btn big" id="mkRoom">+ Crear sala nueva</button>
@@ -125,7 +137,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>Túneles secretos:</b> si sobre un tubo aparece una flecha ▼, párate encima y presiona <kbd>↓</kbd> para entrar a un minimundo lleno de monedas. Sales por otro tubo más adelante.</div>
 </div>
 </div></details>
-<p class="ver">Versión 51 · nuevo personaje oculto: YEFREED</p>
+<p class="ver">Versión 52 · celular de lado: pantalla completa y táctil</p>
 <script>
 {
 const cv=document.getElementById('g');let ctx=cv.getContext('2d');
@@ -332,6 +344,15 @@ function drawRanking(){if(!room)return;const rows=[];const myName=String(nick||C
  rows.slice(0,5).forEach((r,i)=>{const y=47+i*9,col=i===0?'#ffd23f':i===1?'#dfe6ee':i===2?'#e0955a':'#fff';txt((i+1)+'º '+r.n,VW-108,y,5,r.me?'#7ee07c':col);txt(lvlName(r.l),VW-8,y,5,col,'right')})}
 document.getElementById('fs').addEventListener('click',()=>{try{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
  if(rq){const pr=rq.call(el);if(pr&&pr.then)pr.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}}catch(_){}});
+const isLand=()=>matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:540px)').matches;
+const canFS=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+const inFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFS(){try{if(inFS()||!canFS())return;const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,pr=rq.call(el,{navigationUI:'hide'});if(pr&&pr.then)pr.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}}
+function landCheck(){const L=isLand();document.body.classList.toggle('fsAsk',L&&canFS()&&!inFS());if(!L)document.body.classList.remove('barOpen');window.scrollTo(0,0)}
+['orientationchange','resize','fullscreenchange','webkitfullscreenchange'].forEach(ev=>addEventListener(ev,()=>setTimeout(landCheck,120)));setTimeout(landCheck,300);
+addEventListener('pointerdown',e=>{if(isLand()&&!inFS()&&!e.target.closest('#lsMenu,.bar,.room,.unlock')){goFS();setTimeout(landCheck,400)}},{capture:true});
+document.getElementById('lsMenu').addEventListener('click',e=>{e.stopPropagation();const rm=document.getElementById('room');if(rm&&!rm.hidden){rm.hidden=true;document.body.classList.remove('barOpen');return}document.body.classList.toggle('barOpen')});
+document.querySelector('.bar').addEventListener('click',e=>{if(e.target.closest('.btn')&&isLand()&&e.target.id!=='roomBtn')setTimeout(()=>document.body.classList.remove('barOpen'),150)});
 const muteBtn=document.getElementById('mute');let muted=false;
 const toggleMute=()=>{muted=!muted;muteBtn.textContent='♪ Sonido: '+(muted?'no':'sí')};
 muteBtn.addEventListener('click',toggleMute);
