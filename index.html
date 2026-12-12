@@ -104,6 +104,7 @@ body.editPad #editBar{display:flex}body.editPad .grp .k{opacity:.9!important;out
 .k.pau{background:#5a6378;box-shadow:0 5px 0 #2e3442}
 
 .vmeter{display:grid;grid-template-columns:auto 1fr auto 40px;gap:6px;align-items:center;font-size:12px;margin:6px 0}.vmeter i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.15);background-image:linear-gradient(#7ee07c,#7ee07c);background-repeat:no-repeat;background-size:0% 100%}
+#roomClose{float:right;font-size:11px;padding:6px 10px;margin:-4px -4px 6px 8px}
 #micFab{position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:42px;height:36px;border:0;border-radius:10px;background:rgba(10,16,40,.7);font-size:18px;touch-action:manipulation}#micFab[hidden]{display:none}#micFab.live{background:#d7263d;animation:micp 1s infinite}@keyframes micp{50%{box-shadow:0 0 0 6px rgba(215,38,61,.35)}}
 #lsMenu{display:none;position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:40px;height:34px;border:0;border-radius:10px;background:rgba(10,16,40,.7);color:#fff;font:14px system-ui;touch-action:manipulation}
 #fsHint{display:none;position:fixed;z-index:42;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(10,16,40,.85);color:#ffcc33;font:9px 'Press Start 2P',monospace;padding:8px 12px;border-radius:10px;pointer-events:none}
@@ -130,6 +131,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div id="editBar"><span id="edTxt">Arrastra o toca un botón</span><button class="btn" id="edMinus" aria-label="Más pequeño">−</button><span id="edSz">—</span><button class="btn" id="edPlus" aria-label="Más grande">+</button><button class="btn" id="edReset">↺ Restablecer</button><button class="btn sala" id="edDone">✓ Listo</button></div>
 <div class="bar"><button class="btn" id="menuTog" aria-expanded="false">☰ Menú ▾</button><button class="btn" id="start">▶ Jugar / Pausa</button><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Juegos</button><button class="btn" id="ajBtn">⚙ Ajustes</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
 <div class="room" id="room" hidden>
+<button class="btn" id="roomClose" aria-label="Cerrar">✕ Cerrar</button>
 <p id="acct" class="rstat"></p>
 <div id="outroom"><button class="btn big" id="mkRoom">+ Crear sala nueva</button>
 <div class="open"><b>Salas abiertas ahora</b><ul id="olist" class="plist"></ul><p id="noOpen" class="rstat">No hay salas abiertas todavía. ¡Crea la primera!</p></div>
@@ -159,7 +161,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>Túneles secretos:</b> si sobre un tubo aparece una flecha ▼, párate encima y presiona <kbd>↓</kbd> para entrar a un minimundo lleno de monedas. Sales por otro tubo más adelante.</div>
 </div>
 </div></details>
-<p class="ver">Versión 61 · voz en vivo mejorada en la sala</p>
+<p class="ver">Versión 62 · cerrar panel de sala y voz más estable</p>
 <script>
 {
 const cv=document.getElementById('g');let ctx=cv.getContext('2d');
@@ -209,17 +211,19 @@ function mqttRooms(){return{peers:()=>[],onPeers:()=>()=>{},presence:async()=>{}
   let cl=null,used=null;for(const b of order){try{cl=await mqConnect(b[1]);used=b;break}catch(e){}}if(!cl)throw{code:'p2p',message:'server-timeout'};
   const me='p'+Math.random().toString(36).slice(2,9),base='superaventura/v2/'+code+'/p/',vbase='superaventura/v2/'+code+'/v/',vls=[],others=new Map(),seen=new Map(),ls=[],pres={};let open=true,sendT=0,done=false;
   const fire=()=>{for(const f of ls)try{f({})}catch(e){}};
-  cl.subscribe(base+'+');cl.subscribe(vbase+'+');cl.on('message',(t,buf)=>{if(done)return;if(t.indexOf(vbase)===0){const vid=t.slice(vbase.length);if(vid!==me)for(const f of vls)try{f(vid,String(buf))}catch(e){}return}if(t.indexOf(base)!==0)return;const id=t.slice(base.length);if(id===me||!/^[a-z0-9]{2,12}$/.test(id))return;let d;try{d=JSON.parse(String(buf))}catch(e){return}
+  let vcl=null;const vmsg=(t,buf)=>{if(done||t.indexOf(vbase)!==0)return;const vid=t.slice(vbase.length);if(vid!==me)for(const f of vls)try{f(vid,String(buf))}catch(e){}};
+  mqConnect(used[1]).then(c=>{if(done){try{c.end(true)}catch(_){}return}vcl=c;c.subscribe(vbase+'+');c.on('connect',()=>c.subscribe(vbase+'+'));c.on('message',vmsg)}).catch(()=>{});
+  cl.subscribe(base+'+');cl.on('message',(t,buf)=>{if(done)return;if(t.indexOf(vbase)===0){if(!vcl)vmsg(t,buf);return}if(t.indexOf(base)!==0)return;const id=t.slice(base.length);if(id===me||!/^[a-z0-9]{2,12}$/.test(id))return;let d;try{d=JSON.parse(String(buf))}catch(e){return}
    if(!d||typeof d!=='object')return;if(d.bye){others.delete(id);seen.delete(id)}else{d._t=performance.now();others.set(id,d);seen.set(id,Date.now())}fire()});
-  cl.on('connect',()=>{open=true;cl.subscribe(base+'+');cl.subscribe(vbase+'+')});cl.on('offline',()=>{open=false});cl.on('close',()=>{open=false});
+  cl.on('connect',()=>{open=true;cl.subscribe(base+'+')});cl.on('offline',()=>{open=false});cl.on('close',()=>{open=false});
   const pub=()=>{try{cl.publish(base+me,JSON.stringify(pres),{qos:0})}catch(e){}};
   const iv=setInterval(()=>{if(done)return;pub();const n=Date.now();let ch=false;for(const [id,t] of seen)if(n-t>6000){seen.delete(id);others.delete(id);ch=true}if(ch)fire()},1000);
   const api={name,code:code+used[0],server:used[0],
    peers:()=>{const arr=[{peer:me,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:pres}];for(const [id,pp] of others)arr.push({peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:pp});return arr},
    onPeers:(f)=>{ls.push(f);setTimeout(()=>f({}),0);return()=>{}},
    presence:async(patch)=>{Object.assign(pres,patch);const n=performance.now();if(n-sendT>45){sendT=n;pub()}},
-   connected:()=>open,emit:async()=>{},on:()=>()=>{},voiceSend:(m)=>{try{cl.publish(vbase+me,m,{qos:0})}catch(e){}},onVoice:(f)=>{vls.push(f)},
-   leave:async()=>{if(done)return;done=true;clearInterval(iv);try{cl.publish(base+me,JSON.stringify({bye:1}),{qos:0});setTimeout(()=>{try{cl.end(true)}catch(_){}},300)}catch(e){}}};
+   connected:()=>open,emit:async()=>{},on:()=>()=>{},voiceSend:(m)=>{try{const c=vcl&&vcl.connected?vcl:cl;c.publish(vbase+me,m,{qos:0})}catch(e){}},voiceOk:()=>!!(vcl&&vcl.connected),onVoice:(f)=>{vls.push(f)},
+   leave:async()=>{if(done)return;done=true;clearInterval(iv);try{vcl&&vcl.end(true)}catch(_){}try{cl.publish(base+me,JSON.stringify({bye:1}),{qos:0});setTimeout(()=>{try{cl.end(true)}catch(_){}},300)}catch(e){}}};
   return api}}}
 function peerRooms(){const PRE='superaventura-v1-';
  return{peers:()=>[],onPeers:()=>()=>{},presence:async()=>{},
@@ -371,7 +375,7 @@ const canFS=()=>!!(document.documentElement.requestFullscreen||document.document
 const inFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function goFS(){try{if(inFS()||!canFS())return;const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,pr=rq.call(el,{navigationUI:'hide'});if(pr&&pr.then)pr.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}}
 function setVW(){const w=isLand()?Math.max(384,Math.min(560,Math.round(VH*innerWidth/Math.max(1,innerHeight)))):384;if(w!==VW){VW=w;cv.width=VW*S;cv.height=VH*S;try{draw()}catch(_){}}}
-function landCheck(){setVW();const L=isLand();document.body.classList.toggle('fsAsk',L&&canFS()&&!inFS());if(!L)document.body.classList.remove('barOpen');window.scrollTo(0,0)}
+let wasLand=null;function landCheck(){setVW();const L=isLand();if(wasLand!==null&&L!==wasLand){const rm=document.getElementById('room');if(rm)rm.hidden=true;document.body.classList.remove('barOpen')}wasLand=L;document.body.classList.toggle('fsAsk',L&&canFS()&&!inFS());if(!L)document.body.classList.remove('barOpen');window.scrollTo(0,0)}
 ['orientationchange','resize','fullscreenchange','webkitfullscreenchange'].forEach(ev=>addEventListener(ev,()=>setTimeout(landCheck,120)));setTimeout(landCheck,300);
 addEventListener('pointerdown',e=>{if(isLand()&&!inFS()&&!e.target.closest('#lsMenu,.bar,.room,.unlock')){goFS();setTimeout(landCheck,400)}},{capture:true});
 document.getElementById('lsMenu').addEventListener('click',e=>{e.stopPropagation();const rm=document.getElementById('room');if(rm&&!rm.hidden){rm.hidden=true;document.body.classList.remove('barOpen');return}document.body.classList.toggle('barOpen')});
@@ -415,6 +419,10 @@ document.getElementById('edDone').addEventListener('click',()=>{document.body.cl
 /* ---------- voz en sala (walkie-talkie por el servidor de la sala) ---------- */
 const VOX=window.VOX={lvl:0,rx:0,last:{},on:false,listen:true,stream:null,src:null,proc:null,buf:[],hang:0,seq:0,next:{},talk:{},vol:1};
 function mulaw(x){const s=x<0?0x80:0;let v=Math.min(32635,Math.abs(x*32767))+132,e=7;for(let m=0x4000;(v&m)===0&&e>0;m>>=1)e--;const mm=(v>>(e+3))&0x0f;return~(s|(e<<4)|mm)&0xff}
+const ADS=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767],ADI=[-1,-1,-1,-1,2,4,6,8];
+function adEnc(f){let pred=0,idx=0;const out=new Uint8Array(Math.ceil(f.length/2));for(let i=0;i<f.length;i++){const smp=Math.max(-32768,Math.min(32767,Math.round(f[i]*32767)));let st=ADS[idx],d=smp-pred,nib=0;if(d<0){nib=8;d=-d}let dq=st>>3;if(d>=st){nib|=4;d-=st;dq+=st}st>>=1;if(d>=st){nib|=2;d-=st;dq+=st}st>>=1;if(d>=st){nib|=1;dq+=st}
+  pred+=(nib&8)?-dq:dq;pred=Math.max(-32768,Math.min(32767,pred));idx=Math.max(0,Math.min(88,idx+ADI[nib&7]));if(i&1)out[i>>1]|=nib<<4;else out[i>>1]=nib}return out}
+function adDec(b,n){let pred=0,idx=0;const o=new Float32Array(n);for(let i=0;i<n;i++){const nib=(i&1)?(b[i>>1]>>4):(b[i>>1]&15),st=ADS[idx];let dq=st>>3;if(nib&4)dq+=st;if(nib&2)dq+=st>>1;if(nib&1)dq+=st>>2;pred+=(nib&8)?-dq:dq;pred=Math.max(-32768,Math.min(32767,pred));idx=Math.max(0,Math.min(88,idx+ADI[nib&7]));o[i]=pred/32768}return o}
 const MUT=(()=>{const t=new Float32Array(256);for(let i=0;i<256;i++){const u=~i&0xff,s=u&0x80,e=(u>>4)&7,m=u&0x0f;let v=((m<<3)+132)<<e;v-=132;t[i]=(s?-v:v)/32768}return t})();
 function voxSup(){return!!(room&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
 function voxSend(m){if(!room)return;if(room.voiceSend)room.voiceSend(m);else room.presence({vx:m}).catch(()=>{})}
@@ -422,21 +430,23 @@ async function micOn(){if(!voxSup()){rstat(!room?'Primero entra a una sala.':'Es
  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(_){}VOX.on=true;audioInit();try{VOX.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){VOX.on=false;rstat('No se pudo usar el micrófono: revisa el permiso del navegador para este sitio (candado junto a la dirección → Micrófono → Permitir).');voxUI();return}
  try{if(AC.state!=='running')await AC.resume()}catch(_){}
  VOX.src=AC.createMediaStreamSource(VOX.stream);VOX.proc=AC.createScriptProcessor(2048,1,1);const ratio=AC.sampleRate/8000;let acc=0;
- VOX.proc.onaudioprocess=ev=>{const inp=ev.inputBuffer.getChannelData(0);let sum=0;for(let i=0;i<inp.length;i++)sum+=inp[i]*inp[i];const rms=Math.sqrt(sum/inp.length);VOX.lvl=Math.max(rms,VOX.lvl*.85);if(rms>.004)VOX.hang=16;
+ VOX.proc.onaudioprocess=ev=>{const inp=ev.inputBuffer.getChannelData(0);let sum=0;for(let i=0;i<inp.length;i++)sum+=inp[i]*inp[i];const rms=Math.sqrt(sum/inp.length);VOX.lvl=Math.max(rms,VOX.lvl*.85);VOX.alive=performance.now();if(rms>.006)VOX.hang=4;
   for(let p=acc;p<inp.length;p+=ratio)VOX.buf.push(inp[Math.floor(p)]);acc=(acc+Math.ceil((inp.length-acc)/ratio)*ratio)-inp.length;
-  if(VOX.buf.length>=1000){const chunk=VOX.buf.splice(0,1000);if(VOX.hang>0){VOX.hang--;let bin='';for(const x of chunk)bin+=String.fromCharCode(mulaw(x));voxSend(JSON.stringify({s:++VOX.seq,d:btoa(bin)}));VOX.talk.me=performance.now()}}
+  if(VOX.buf.length>=1600){const chunk=VOX.buf.splice(0,1600);if(VOX.hang>0){VOX.hang--;const enc=adEnc(chunk);let bin='';for(const x of enc)bin+=String.fromCharCode(x);voxSend(JSON.stringify({s:++VOX.seq,a:1,n:chunk.length,d:btoa(bin)}));VOX.talk.me=performance.now()}}
   ev.outputBuffer.getChannelData(0).fill(0)};
+ VOX.alive=performance.now();VOX.stream.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(VOX.on){micOff();rstat('El micrófono se desconectó. Toca 🎤 para activarlo de nuevo.')}}));
  VOX.src.connect(VOX.proc);VOX.proc.connect(AC.destination);VOX.on=true;room.presence({mic:1}).catch(()=>{});voxUI();renderPlayers()}
 function micOff(){VOX.on=false;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}try{VOX.proc&&VOX.proc.disconnect();VOX.src&&VOX.src.disconnect();VOX.stream&&VOX.stream.getTracks().forEach(t=>t.stop())}catch(_){}VOX.proc=VOX.src=VOX.stream=null;VOX.buf=[];if(room)room.presence({mic:0}).catch(()=>{});voxUI();renderPlayers()}
-function voxRecv(id,raw){if(typeof raw!=='string')raw=String(raw);VOX.rx=performance.now();const was0=VOX.talk[id]&&performance.now()-VOX.talk[id]<1200;VOX.talk[id]=performance.now();if(!was0)soon('pl',renderPlayers);if(!AC)audioInit();if(!VOX.listen||!AC)return;let d;try{d=JSON.parse(raw)}catch(e){return}if(!d||!d.d)return;const bin=atob(d.d),n=bin.length,sr=AC.sampleRate,outN=Math.floor(n*sr/8000),buf=AC.createBuffer(1,outN,sr),o=buf.getChannelData(0);
- const pcm=new Float32Array(n);for(let i=0;i<n;i++)pcm[i]=MUT[bin.charCodeAt(i)];for(let i=0;i<outN;i++){const x=i*8000/sr,k=Math.floor(x),f=x-k;o[i]=(pcm[k]||0)*(1-f)+(pcm[k+1]||pcm[k]||0)*f}
- const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.6*VOX.vol;s.buffer=buf;s.connect(g);g.connect(AC.destination);const now=AC.currentTime;let t=VOX.next[id]||0;if(t<now+.03||t>now+.8)t=now+.08;s.start(t);VOX.next[id]=t+buf.duration;
+function voxRecv(id,raw){if(typeof raw!=='string')raw=String(raw);VOX.rx=performance.now();const was0=VOX.talk[id]&&performance.now()-VOX.talk[id]<1200;VOX.talk[id]=performance.now();if(!was0)soon('pl',renderPlayers);if(!AC)audioInit();if(!VOX.listen||!AC)return;let d;try{d=JSON.parse(raw)}catch(e){return}if(!d||!d.d)return;const bin=atob(d.d),sr=AC.sampleRate;let pcm;if(d.a){const by=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);pcm=adDec(by,d.n||bin.length*2)}else{pcm=new Float32Array(bin.length);for(let i=0;i<bin.length;i++)pcm[i]=MUT[bin.charCodeAt(i)]}
+ const n=pcm.length,outN=Math.floor(n*sr/8000),buf=AC.createBuffer(1,outN,sr),o=buf.getChannelData(0);for(let i=0;i<outN;i++){const x=i*8000/sr,k=Math.floor(x),f=x-k;o[i]=(pcm[k]||0)*(1-f)+(pcm[k+1]||pcm[k]||0)*f}
+ const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.6*VOX.vol;s.buffer=buf;s.connect(g);g.connect(AC.destination);const now=AC.currentTime;let t=VOX.next[id]||0;if(t<now+.03||t>now+.9)t=now+.1;s.start(t);VOX.next[id]=t+buf.duration;
  const was=VOX.talk[id]&&performance.now()-VOX.talk[id]<1200;VOX.talk[id]=performance.now();if(!was)soon('pl',renderPlayers)}
 function voxUI(){const b=$('micBtn'),l=$('lisBtn'),f=$('micFab');if(b){b.textContent=VOX.on?'🎤 Micrófono: encendido':'🎤 Activar micrófono';b.classList.toggle('sala',VOX.on)}if(l)l.textContent=VOX.listen?'🔊 Escuchar a los demás: sí':'🔇 Escuchar a los demás: no';
  if(f){f.hidden=!room;f.textContent=VOX.on?'🎤':'🎙️';f.classList.toggle('live',VOX.on)}}
-setInterval(()=>{if(AC&&AC.state!=='running'&&room)try{AC.resume()}catch(_){}const vi=document.getElementById('vmIn'),vr=document.getElementById('vmRx');if(vi)vi.style.backgroundSize=(VOX.on?Math.min(100,VOX.lvl*900):0)+'% 100%';if(vr)vr.style.backgroundSize=(performance.now()-VOX.rx<600?100:0)+'% 100%';VOX.lvl*=.6;if(VOX.on&&AC&&AC.state!=='running')try{AC.resume()}catch(_){}
+setInterval(()=>{if(AC&&AC.state!=='running'&&room)try{AC.resume()}catch(_){}if(VOX.on&&!VOX.fixing&&performance.now()-(VOX.alive||0)>2500){VOX.fixing=true;micOff();setTimeout(()=>{micOn().finally(()=>{VOX.fixing=false})},300)}if(VOX.on&&room&&!VOX.pres&&room.voiceSend){}const vi=document.getElementById('vmIn'),vr=document.getElementById('vmRx');if(vi)vi.style.backgroundSize=(VOX.on?Math.min(100,VOX.lvl*900):0)+'% 100%';if(vr)vr.style.backgroundSize=(performance.now()-VOX.rx<600?100:0)+'% 100%';VOX.lvl*=.6;if(VOX.on&&AC&&AC.state!=='running')try{AC.resume()}catch(_){}
  let ch=false;for(const k in VOX.talk)if(performance.now()-VOX.talk[k]>1300){delete VOX.talk[k];ch=true}if(ch&&room)soon('pl',renderPlayers);voxUI()},200);
 
+document.getElementById('roomClose').addEventListener('click',()=>{document.getElementById('room').hidden=true;document.body.classList.remove('barOpen');cv.focus()});
 $('micBtn').addEventListener('click',()=>{VOX.on?micOff():micOn()});$('lisBtn').addEventListener('click',()=>{VOX.listen=!VOX.listen;voxUI()});$('micFab').addEventListener('click',e=>{e.stopPropagation();VOX.on?micOff():micOn()});
 const muteBtn=document.getElementById('mute');let muted=false;
 const toggleMute=()=>{muted=!muted;muteBtn.textContent='♪ Sonido: '+(muted?'no':'sí')};
