@@ -33,13 +33,18 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
   - **PC:** A / D o flechas para moverte, Espacio o W para saltar, X para lanzar, Shift para correr.
   - **Celular:** palanca táctil y botones.
   - También funciona con **mando**.
-- **Ambiente:** sombras (también en calidad baja), rayos de sol, hojas que se lleva el viento, árboles y nubes que se mueven.
-- **Proteína (KI):** onda amarilla de poder alrededor del personaje y música movida mientras dura.
+- **Ambiente:** sombras (también en calidad baja), rayos de sol, árboles y nubes que se mueven, y sonidos de ambiente (pájaros en el cafetal, olas en el Caribe, gotas en la mina y lava en el castillo).
+- **1-4 El castillo del cangrejo rey:** lava, barras de fuego, antorchas y el jefe final con barra de vida (se vence con 3 pisotones, disparos o el ki).
+- **Enemigos colombianos:** el armadillo (se enrolla y rueda hacia ti) y la iguana (da saltos).
+- **Monedas:** granos de café de oro.
+- **Empujón:** al tropezar con otro jugador de la sala, sales empujado y te tambaleas.
+- **Final de cada nivel:** sale la misma escena de cada personaje del 2D y después un baile de victoria con fuegos artificiales.
+- **Proteína (KI):** onda amarilla de poder, pelo dorado en punta y música movida mientras dura.
 - **Águila blanca:** el enemigo volador y la mascota de Adriana son un águila blanca con alas de plumas y pico amarillo.
 - **Mascotas:** cada personaje lleva la misma mascota del 2D (águila blanca, gatico, pan francés, cocker, gato gordito, pug, mini personita y shih tzu) que lo sigue; el águila vuela cuando saltas. Yefreed no lleva mascota, igual que en el 2D.
 - Necesita abrirse desde internet (GitHub Pages) o desde un servidor local. Si se abre con doble clic, el navegador bloquea las fotos de las caras.
 
-Pendiente: 1-4 El castillo del cangrejo rey (lava, barras de fuego y jefe), mundos 2 y 3.
+Pendiente: mundos 2 y 3.
 
 ## Voz en sala
 
@@ -56,5 +61,6 @@ python pruebas/prueba_ropa_3d.py . <carpeta-para-capturas>   (cara y ropa del 3D
 python pruebas/prueba_controles_3d.py . <carpeta-para-capturas>   (controles en celular simulado, bailes, sonido)
 python pruebas/prueba_poderes_3d.py . <carpeta-para-capturas>   (proteína, moto, cojines)
 python pruebas/prueba_mascotas_3d.py . <carpeta-para-capturas>   (mascotas del 2D en el 3D)
+python pruebas/prueba_mejoras_3d.py . <carpeta-para-capturas>   (castillo y cangrejo rey, armadillo, iguana, empujón, escena del 2D, baile)
 python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
 ```

@@ -49,7 +49,7 @@ try:
         pg.evaluate("SA3D.petStep(10);SA3D.hold=false"); pg.wait_for_timeout(500)
         pg.screenshot(path=os.path.join(OUT, "mascota_aguila.png"))
         amb = pg.evaluate("SA3D.ambient()")
-        check("Hay rayos de sol y hojas que se lleva el viento", amb["rays"] and amb["leaves"])
+        check("Hay rayos de sol y ya no hay hojas al viento ni abejas", amb["rays"] and not amb["leaves"] and not pg.evaluate("SA3D.enemies().some(e=>e.t==='bee')"))
         pg.evaluate("SA3D.hold=true;SA3D.P.inv=0;SA3D.startKi();SA3D.hold=false"); pg.wait_for_timeout(1500)
         check("Con la proteína suena la música movida del ki", pg.evaluate("SA3D.kiMusic()") or not pg.evaluate("!!(window.AudioContext)"))
         check("La onda amarilla del ki aparece alrededor del personaje", pg.evaluate("!!(SA3D.P.hero.userData.aura&&SA3D.P.hero.userData.aura.userData.fl)"))

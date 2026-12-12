@@ -102,8 +102,10 @@ try:
         pg.evaluate("SA3D.K.r=true"); S(50); pg.evaluate("SA3D.K.r=false")
         check("Al llegar a la bandera empieza el final del nivel", pg.evaluate("SA3D.state") in ("flag", "clear"), pg.evaluate("SA3D.state+' x='+SA3D.P.x.toFixed(1)+' y='+SA3D.P.y.toFixed(1)+' z='+SA3D.P.z.toFixed(1)"))
         S(40); pg.screenshot(path=os.path.join(OUT, "3d_7_bandera.png"))
-        S(300)
-        check("Se completa el nivel", pg.evaluate("SA3D.state") == "clear")
+        t0 = time.time()
+        while pg.evaluate("SA3D.state") != "clear" and time.time() - t0 < 200:
+            S(10); pg.wait_for_timeout(80)   # la escena del personaje (la del 2D) corre con el reloj real
+        check("Se completa el nivel (con la escena del personaje y el baile)", pg.evaluate("SA3D.state") == "clear")
         pg.screenshot(path=os.path.join(OUT, "3d_8_completado.png"))
         # caer a un hueco quita una vida
         pg.evaluate("document.getElementById('clear').hidden=true;SA3D.startLevel(0)"); S(120); v0 = int(pg.evaluate("document.getElementById('hLives').textContent")[1:])
