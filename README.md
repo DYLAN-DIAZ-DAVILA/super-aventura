@@ -1,1 +1,34 @@
-# super-aventura
+# Súper Aventura
+
+Colección de juegos web en un solo archivo: plataformas, Súper Bombas (aventura y batalla) y Súper Karts, con salas multijugador y voz.
+
+**Jugar:** https://dylan-diaz-davila.github.io/super-aventura/
+
+## ¡Nuevo! Súper Aventura 3D (en construcción)
+
+Versión 3D del juego de plataformas, con estilo de consola de 64 bits: `aventura3d.html`
+(o el botón **🎮 ¡Nuevo! Versión 3D** del juego clásico).
+
+- Los mismos 9 personajes, con su foto en la cara de un muñeco 3D, y lo que lanza cada uno.
+- Niveles 1-1 La pradera, 1-2 La cueva azul y 1-3 Cielo al atardecer, construidos a partir de los mismos mapas del juego clásico.
+- Bloques dorados, ladrillos, arepa (crecer), café (lanzar 3), vida extra, tubos (con el tubo secreto), resorte, cañón, plataformas móviles, punto de control, bandera y castillo.
+- Controles:
+  - **PC:** W A S D o flechas, Espacio para saltar, X para lanzar, Shift para correr, Q / E o arrastrar el mouse para la cámara.
+  - **Celular:** palanca táctil y botones.
+  - También funciona con **mando**.
+- Necesita abrirse desde internet (GitHub Pages) o desde un servidor local. Si se abre con doble clic, el navegador bloquea las fotos de las caras.
+
+Pendiente: 1-4 El castillo del cangrejo rey (lava, barras de fuego y jefe), mundos 2 y 3, salas multijugador dentro del 3D, ropa y accesorios.
+
+## Voz en sala
+
+La voz viaja por una llamada directa entre navegadores (WebRTC), con calidad alta y cancelación de eco. Si con algún jugador la llamada directa no se logra, se usa un respaldo por el servidor de la sala (16 kHz, filtrado y sin chasquidos).
+
+## Pruebas automáticas
+
+Necesitan Python con Playwright (`pip install playwright`) y Google Chrome:
+
+```
+python pruebas/prueba_voz.py .    (3 jugadores en una sala con micrófono simulado)
+python pruebas/prueba_3d.py . <carpeta-para-capturas>
+```
