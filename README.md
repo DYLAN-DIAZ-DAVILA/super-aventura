@@ -17,7 +17,12 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
 - Los mismos 9 personajes, con la misma cara del 2D (la foto plana, con su pelo y su gorro), la ropa de cada uno y lo que lanza cada uno.
 - Equipos con candado: sin clave solo se ven los equipos; al escribir la clave aparecen sus personajes.
 - Sala y micrófono (👥): crear sala o entrar con código o enlace, ver a los compañeros en el mismo nivel con su nombre, y hablar con el micrófono (🎙️ durante el juego). Las salas del 3D son aparte de las del 2D.
-- En el celular: botones fijos ◀ ▼ ▶ (se puede deslizar el dedo), SALTAR, LANZAR (sostenerlo también hace correr) y 💃 para bailar. ▼ o S para agacharse.
+- En el celular: palanca táctil (hacia abajo para agacharse), SALTAR, LANZAR (sostenerlo también hace correr) y 💃 para bailar. En el teclado, S o ↓ para agacharse.
+- Poderes en orden: arepa → café → proteína. La proteína da KI (aura dorada, derrota enemigos al tocarlos).
+- Bloque negro: sale una moto negra; el personaje se monta y se pone gafas de sol solo. Va más rápido y derrota enemigos; si lo golpean, se cae de la moto.
+- Los bloques que se rompen son cojines con tejido wayuu.
+- Mundo secreto: el tubo con flecha lleva a una cueva con monedas; el tubo de salida devuelve más adelante.
+- En la sala, arriba a la izquierda se ven las posiciones (🥇🥈🥉) de los que están en el mismo nivel.
 - Cada personaje tiene un baile chistoso: lo hace al elegirlo y con E o 💃.
 - Ajustes de sonido (música y efectos) en el menú y en la pausa; se comparten con el 2D.
 - No se escoge nivel: los mundos se pasan en orden.
@@ -45,5 +50,6 @@ python pruebas/prueba_voz.py .    (3 jugadores en una sala con micrófono simula
 python pruebas/prueba_3d.py . <carpeta-para-capturas>
 python pruebas/prueba_ropa_3d.py . <carpeta-para-capturas>   (cara y ropa del 3D)
 python pruebas/prueba_controles_3d.py . <carpeta-para-capturas>   (controles en celular simulado, bailes, sonido)
+python pruebas/prueba_poderes_3d.py . <carpeta-para-capturas>   (proteína, moto, cojines)
 python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
 ```

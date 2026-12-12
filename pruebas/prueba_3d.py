@@ -89,8 +89,13 @@ try:
         # tubo secreto
         pg.evaluate("SA3D.P.x=58;SA3D.P.z=0;SA3D.P.y=4.2;SA3D.P.vy=0"); S(20)
         pg.evaluate("SA3D.K.b=true"); S(3); pg.evaluate("SA3D.K.b=false"); S(110); pg.evaluate("SA3D.P.inv=999")
+        enb = pg.evaluate("SA3D.inBonus")
+        check("El tubo con flecha lleva al mundo secreto", enb is True, pg.evaluate("SA3D.LV.title"))
+        pg.screenshot(path=os.path.join(OUT, "3d_6b_secreto.png"))
+        pg.evaluate("SA3D.P.x=21;SA3D.P.z=0;SA3D.P.y=2.2;SA3D.P.vy=0"); S(20)
+        pg.evaluate("SA3D.K.b=true"); S(3); pg.evaluate("SA3D.K.b=false"); S(110); pg.evaluate("SA3D.P.inv=999")
         xw = pg.evaluate("SA3D.P.x")
-        check("El tubo secreto lleva al otro tubo", 163 < xw < 165.5, f"x = {xw:.1f}")
+        check("El tubo del mundo secreto devuelve al nivel, más adelante", 163 < xw < 165.5 and not pg.evaluate("SA3D.inBonus"), f"x = {xw:.1f}")
         S(100); print("   estado tras el tubo:", pg.evaluate("SA3D.state"))
         # bandera
         pg.evaluate("SA3D.P.inv=0;SA3D.P.x=195;SA3D.P.z=0;SA3D.P.y=0;SA3D.P.vy=0;SA3D.CAM.x=195"); S(5)
