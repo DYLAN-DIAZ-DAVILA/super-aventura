@@ -4,16 +4,21 @@ Colección de juegos web en un solo archivo: plataformas, Súper Bombas (aventur
 
 **Jugar:** https://dylan-diaz-davila.github.io/super-aventura/
 
-## ¡Nuevo! Súper Aventura 3D (en construcción)
+## Panel 2D / 3D
 
-Versión 3D del juego de plataformas, con estilo de consola de 64 bits: `aventura3d.html`
-(o el botón **🎮 ¡Nuevo! Versión 3D** del juego clásico).
+Al abrir el juego aparece un panel para elegir **2D** (el clásico, con los 4 juegos y las salas) o **3D**.
+Para entrar directo al 2D: `index.html?2d`. Un enlace de sala (con `#código`) entra directo al 2D.
+
+## Súper Aventura 3D (en construcción)
+
+Plataformas **de lado, como el 2D**, pero con personajes y escenarios en 3D: `aventura3d.html`.
+En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje). La calidad de gráficos (Alta, Media, Baja) se elige en el menú y baja sola si el equipo va lento.
 
 - Los mismos 9 personajes, con su foto en la cara de un muñeco 3D, y lo que lanza cada uno.
 - Niveles 1-1 La pradera, 1-2 La cueva azul y 1-3 Cielo al atardecer, construidos a partir de los mismos mapas del juego clásico.
 - Bloques dorados, ladrillos, arepa (crecer), café (lanzar 3), vida extra, tubos (con el tubo secreto), resorte, cañón, plataformas móviles, punto de control, bandera y castillo.
-- Controles:
-  - **PC:** W A S D o flechas, Espacio para saltar, X para lanzar, Shift para correr, Q / E o arrastrar el mouse para la cámara.
+- Controles (vista de lado):
+  - **PC:** A / D o flechas para moverte, Espacio o W para saltar, X para lanzar, Shift para correr.
   - **Celular:** palanca táctil y botones.
   - También funciona con **mando**.
 - Necesita abrirse desde internet (GitHub Pages) o desde un servidor local. Si se abre con doble clic, el navegador bloquea las fotos de las caras.

@@ -136,7 +136,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <label>Visibilidad de los botones <span id="ajOpV">40%</span><input type="range" id="ajOp" min="15" max="100" step="5" value="40"></label>
 <div class="ajr"><button class="btn" id="ajReset">↺ Restablecer</button><button class="btn sala" id="ajClose">Listo</button></div></div></div>
 <div id="editBar"><span id="edTxt">Arrastra o toca un botón</span><button class="btn" id="edMinus" aria-label="Más pequeño">−</button><span id="edSz">—</span><button class="btn" id="edPlus" aria-label="Más grande">+</button><button class="btn" id="edReset">↺ Restablecer</button><button class="btn sala" id="edDone">✓ Listo</button></div>
-<div class="bar"><button class="btn" id="menuTog" aria-expanded="false">☰ Menú ▾</button><button class="btn" id="start">▶ Jugar / Pausa</button><a class="btn sala" id="go3d" href="aventura3d.html" style="text-decoration:none;display:inline-flex;align-items:center">🎮 ¡Nuevo! Versión 3D</a><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Juegos</button><button class="btn" id="ajBtn">⚙ Ajustes</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
+<div class="bar"><button class="btn" id="menuTog" aria-expanded="false">☰ Menú ▾</button><button class="btn" id="start">▶ Jugar / Pausa</button><a class="btn sala" id="go3d" href="aventura3d.html" style="text-decoration:none;display:inline-flex;align-items:center">🎮 Jugar en 3D</a><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Juegos</button><button class="btn" id="ajBtn">⚙ Ajustes</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
 <div class="room" id="room" hidden>
 <button class="btn" id="roomClose" aria-label="Cerrar">✕ Cerrar</button>
 <p id="acct" class="rstat"></p>
@@ -2426,4 +2426,13 @@ requestAnimationFrame(loop);
 window.__game={get K0(){return K0},get sel(){return sel},get au(){return{BTH,AC,FX,victory,defeat,SFX,mus:musOn,st:state,jz:v=>{jingT=v}}},get bcfg(){return BCFG},dbg:{bump:(x,y)=>bump(x,y),get items(){return items},get L(){return L},np:()=>nextPower()},ki:()=>startKi(),get B(){return B},steps(n){for(let k=0;k<n;k++)step()},p2p:()=>mqttRooms(),setSel(n){sel=n},get lvl(){return L?L.name:''},cut:(n)=>{li=n;startCut('flag')},get state(){return state},set(s){state=s},p,go:(i)=>{li=i;startLevel();state='play'},get cam(){return camX}};
 }
 </script>
+<div id="modoSel" style="position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 30%,#1d2a66,#0a0e22 75%);font-family:Nunito,system-ui,sans-serif">
+<div style="max-width:560px;width:100%;text-align:center;color:#fff">
+<div style="font-family:'Press Start 2P',monospace;color:#ffd23f;font-size:clamp(18px,5vw,28px);line-height:1.4;text-shadow:0 4px 0 #b26a00;margin-bottom:10px">SÚPER AVENTURA</div>
+<div style="font-size:19px;font-weight:800;margin-bottom:18px">¿Cómo quieres jugar?</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<button id="modo2d" style="cursor:pointer;border:0;border-radius:20px;padding:22px 10px;background:linear-gradient(#2a3a80,#1a2456);color:#fff;font:inherit;box-shadow:0 6px 0 #0c1230"><div style="font-size:44px">👾</div><div style="font-family:'Press Start 2P',monospace;font-size:20px;margin:8px 0;color:#7ff0dd">2D</div><div style="font-size:14px;opacity:.85">El clásico, con los 4 juegos y las salas</div></button>
+<a id="modo3d" href="aventura3d.html" style="text-decoration:none;border-radius:20px;padding:22px 10px;background:linear-gradient(#ffd23f,#f0a018);color:#3a2400;box-shadow:0 6px 0 #b26a00;display:block"><div style="font-size:44px">🎮</div><div style="font-family:'Press Start 2P',monospace;font-size:20px;margin:8px 0">3D</div><div style="font-size:14px;font-weight:800">Plataformas de lado con gráficos 3D (nuevo)</div></a>
+</div></div></div>
+<script>(function(){var m=document.getElementById('modoSel');if(/2d/.test(location.search)||(location.hash&&location.hash.length>2)){m.remove();return}document.getElementById('modo2d').onclick=function(){m.remove()}})()</script>
 </body></html>

@@ -3,6 +3,7 @@ import sys, time, subprocess, os
 from playwright.sync_api import sync_playwright
 
 REPO = sys.argv[1]; OUT = sys.argv[2]; PORT = 8766
+CALIDAD = sys.argv[3] if len(sys.argv) > 3 else "media"   # la calidad Alta es muy lenta sin tarjeta gráfica
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.5)
 ok = True
@@ -17,7 +18,8 @@ try:
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("console", lambda m: m.type == "error" and errs.append("console: " + m.text))
-        pg.add_init_script("sessionStorage.setItem('sa3d_unl', JSON.stringify([0,1,2,3,4,5,6,7,8]))")
+        pg.add_init_script("sessionStorage.setItem('sa3d_unl', JSON.stringify([0,1,2,3,4,5,6,7,8])); localStorage.setItem('sa3d_q', '" + CALIDAD + "')")
+        pg.set_default_timeout(180000)
         pg.goto(f"http://localhost:{PORT}/aventura3d.html")
         pg.wait_for_function("window.SA3D && window.SA3D.state==='title'", timeout=60000)
         pg.wait_for_timeout(1500)
@@ -31,10 +33,10 @@ try:
         S = lambda n: pg.evaluate(f"SA3D.step({n})")
         pg.evaluate("SA3D.P.inv=999")
         x0 = pg.evaluate("SA3D.P.x")
-        pg.evaluate("SA3D.K.f=true"); S(60); pg.evaluate("SA3D.K.f=false")
+        pg.evaluate("SA3D.K.r=true"); S(60); pg.evaluate("SA3D.K.r=false")
         x1 = pg.evaluate("SA3D.P.x")
-        check("Camina hacia adelante (W) unos 5 metros por segundo", 4 < x1 - x0 < 7, f"{x1 - x0:.1f} m en 1 s")
-        pg.evaluate("SA3D.K.f=true;SA3D.K.run=true"); S(60); pg.evaluate("SA3D.K.f=false;SA3D.K.run=false")
+        check("Camina hacia la derecha (D) unos 5 metros por segundo", 4 < x1 - x0 < 7, f"{x1 - x0:.1f} m en 1 s")
+        pg.evaluate("SA3D.K.r=true;SA3D.K.run=true"); S(60); pg.evaluate("SA3D.K.r=false;SA3D.K.run=false")
         x2 = pg.evaluate("SA3D.P.x")
         check("Corre más rápido con Shift", x2 - x1 > 7, f"{x2 - x1:.1f} m en 1 s")
         S(30)
@@ -70,7 +72,7 @@ try:
         # chocar de lado con un enemigo quita el poder
         size0 = pg.evaluate("SA3D.P.size")
         pg.evaluate("(()=>{const e=SA3D.enemies().find(e=>e.t==='slime'&&!e.dead&&e!==_e);e.awake=true;SA3D.P.x=e.x-1.2;SA3D.P.z=e.z;SA3D.P.y=e.y;SA3D.P.vy=0;SA3D.P.inv=0;window._e2=e})()")
-        pg.evaluate("SA3D.K.f=true"); S(30); pg.evaluate("SA3D.K.f=false")
+        pg.evaluate("SA3D.K.r=true"); S(30); pg.evaluate("SA3D.K.r=false")
         check("Chocar de lado con un enemigo quita el poder (sin morir)", pg.evaluate("SA3D.P.size") < size0 and pg.evaluate("SA3D.state") == "play", f"{size0} -> {pg.evaluate('SA3D.P.size')}")
         # lanzar derrota enemigos
         pg.evaluate("(()=>{const e=SA3D.enemies().find(e=>e.t==='slime'&&!e.dead&&e.x>60);e.awake=true;SA3D.P.x=e.x-5;SA3D.P.z=e.z;SA3D.P.y=0;SA3D.P.face=0;SA3D.P.inv=3;SA3D.P.vx=SA3D.P.vz=0;window._e3=e;e.vx=0})()")
@@ -92,7 +94,7 @@ try:
         S(100); print("   estado tras el tubo:", pg.evaluate("SA3D.state"))
         # bandera
         pg.evaluate("SA3D.P.inv=0;SA3D.P.x=195;SA3D.P.z=0;SA3D.P.y=0;SA3D.P.vy=0;SA3D.CAM.x=195"); S(5)
-        pg.evaluate("SA3D.K.f=true"); S(50); pg.evaluate("SA3D.K.f=false")
+        pg.evaluate("SA3D.K.r=true"); S(50); pg.evaluate("SA3D.K.r=false")
         check("Al llegar a la bandera empieza el final del nivel", pg.evaluate("SA3D.state") in ("flag", "clear"), pg.evaluate("SA3D.state+' x='+SA3D.P.x.toFixed(1)+' y='+SA3D.P.y.toFixed(1)+' z='+SA3D.P.z.toFixed(1)"))
         S(40); pg.screenshot(path=os.path.join(OUT, "3d_7_bandera.png"))
         S(300)
@@ -105,7 +107,7 @@ try:
         # niveles 2 y 3
         for i, n in ((1, "cueva"), (2, "cielo")):
             pg.evaluate(f"SA3D.startLevel({i})"); S(120)
-            pg.evaluate("SA3D.K.f=true"); S(70); pg.evaluate("SA3D.K.f=false"); S(20)
+            pg.evaluate("SA3D.K.r=true"); S(70); pg.evaluate("SA3D.K.r=false"); S(20)
             pg.screenshot(path=os.path.join(OUT, f"3d_9_{n}.png"))
             check(f"El nivel de la {n} carga y se puede jugar", pg.evaluate("SA3D.P.x") > 6 and pg.evaluate("SA3D.state") == "play")
         # plataforma móvil del cielo: el personaje viaja encima

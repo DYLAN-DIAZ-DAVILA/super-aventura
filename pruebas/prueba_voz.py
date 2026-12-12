@@ -8,7 +8,7 @@ PORT = 8765
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=REPO,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.5)
-URL = f"http://localhost:{PORT}/index.html"
+URL = f"http://localhost:{PORT}/index.html?2d"
 ARGS = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
         "--autoplay-policy=no-user-gesture-required"]
 ok = True
