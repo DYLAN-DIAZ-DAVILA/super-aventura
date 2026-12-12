@@ -99,6 +99,7 @@ canvas{touch-action:none}
 #edMinus,#edPlus{min-width:38px;font-size:16px;padding:4px 10px}#edSz{min-width:44px;text-align:center;color:#fff}#editBar{display:none;position:fixed;z-index:61;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:rgba(10,16,40,.92);color:#ffcc33;padding:8px 10px;border-radius:12px;font:9px 'Press Start 2P',monospace;white-space:nowrap}
 body.editPad #editBar{display:flex}body.editPad .grp .k{opacity:.9!important;outline:2px dashed #ffcc33;outline-offset:2px}
 .grp .k{transform:scale(calc(var(--ps,1) * var(--bs,1)))}body.editPad .grp .k.selb{outline:3px solid #fff!important}.grp .k.cust{opacity:var(--po,.4)}.grp .k.cust.on{opacity:min(1,calc(var(--po,.4) + .35))}.grp .k.cust{position:fixed;margin:0;z-index:31;transform:translate(-50%,-50%) scale(calc(var(--ps,1) * var(--bs,1)))}
+#micFab{position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:42px;height:36px;border:0;border-radius:10px;background:rgba(10,16,40,.7);font-size:18px;touch-action:manipulation}#micFab[hidden]{display:none}#micFab.live{background:#d7263d;animation:micp 1s infinite}@keyframes micp{50%{box-shadow:0 0 0 6px rgba(215,38,61,.35)}}
 #lsMenu{display:none;position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:40px;height:34px;border:0;border-radius:10px;background:rgba(10,16,40,.7);color:#fff;font:14px system-ui;touch-action:manipulation}
 #fsHint{display:none;position:fixed;z-index:42;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(10,16,40,.85);color:#ffcc33;font:9px 'Press Start 2P',monospace;padding:8px 12px;border-radius:10px;pointer-events:none}
 body.fsAsk #fsHint{display:block}
@@ -113,7 +114,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div class="shell"><div class="screen"><div class="unlock" id="unlock" hidden><div class="ub"><b>Equipo secreto</b><p>Escribe la clave del equipo para desbloquearlo</p><input id="ukey" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave" aria-label="Clave"><div class="rrow ucen"><button class="btn sala" id="uok">Desbloquear</button><button class="btn" id="ucancel">Cancelar</button></div><p id="umsg" class="umsg"></p></div></div><canvas id="g" aria-label="Juego de plataformas" tabindex="0"></canvas></div>
 <div class="pad" id="pad"><div class="grp l"><button class="k" data-k="l" aria-label="Izquierda">◀</button><button class="k" data-k="r" aria-label="Derecha">▶</button><button class="k up" data-k="u" aria-label="Arriba">▲</button><button class="k dn" data-k="d" aria-label="Agacharse">▼</button></div>
 <div class="grp r"><button class="k run" data-k="c" aria-label="Correr">CORRER</button><button class="k b" data-k="b" aria-label="Disparar">B</button><button class="k a" data-k="j" aria-label="Saltar">A</button></div></div>
-<button id="lsMenu" aria-label="Menú">☰</button><div id="fsHint">Toca la pantalla para jugar en pantalla completa</div><div id="ajustes" hidden><div class="ajb"><b>⚙ Ajustes de botones</b>
+<button id="lsMenu" aria-label="Menú">☰</button><button id="micFab" hidden aria-label="Micrófono">🎙️</button><div id="fsHint">Toca la pantalla para jugar en pantalla completa</div><div id="ajustes" hidden><div class="ajb"><b>⚙ Ajustes de botones</b>
 <button class="btn" id="ajMove">✥ Mover botones de juego</button><p class="ajn" id="ajNote"></p>
 <label>Tamaño de todos los botones <span id="ajSzV">100%</span><input type="range" id="ajSz" min="70" max="150" step="5" value="100"></label>
 <label>Visibilidad <span id="ajOpV">40%</span><input type="range" id="ajOp" min="15" max="100" step="5" value="40"></label>
@@ -126,7 +127,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div class="open"><b>Salas abiertas ahora</b><ul id="olist" class="plist"></ul><p id="noOpen" class="rstat">No hay salas abiertas todavía. ¡Crea la primera!</p></div>
 <button class="btn" id="testConn" hidden>Probar conexión</button>
 <details><summary>Tengo un código</summary><div class="rrow"><input id="code" maxlength="20" placeholder="Ej: sala4821" autocomplete="off"><button class="btn" id="joinRoom">Unirme</button></div></details></div>
-<div id="inroom" hidden><p class="rstat">Estás en la sala <b id="codeBig" class="code"></b></p>
+<div id="inroom" hidden><p class="rstat">Estás en la sala <b id="codeBig" class="code"></b></p><div class="rrow vox"><button class="btn" id="micBtn">🎤 Activar micrófono</button><button class="btn" id="lisBtn">🔊 Escuchar a los demás: sí</button></div><p class="rstat" style="font-size:12px;opacity:.8">Activa el micrófono para que los de la sala te escuchen. Mejor con audífonos (así no se oye eco).</p>
 <label class="invl">Link de invitación (envíaselo a tus compañeros)<input id="invLink" class="inv" readonly></label>
 <div class="rrow"><button class="btn sala" id="copyInv">Copiar invitación</button><a class="btn" id="waInv" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn" id="leaveRoom">Salir de la sala</button></div>
 <b class="rstat">Jugadores en la sala</b><ul id="plist" class="plist"></ul><p id="lobbyWait" class="rstat"></p><button class="btn sala" id="startMatch" hidden>▶ Iniciar partida para todos</button></div>
@@ -150,7 +151,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>Túneles secretos:</b> si sobre un tubo aparece una flecha ▼, párate encima y presiona <kbd>↓</kbd> para entrar a un minimundo lleno de monedas. Sales por otro tubo más adelante.</div>
 </div>
 </div></details>
-<p class="ver">Versión 56 · tamaño de cada botón</p>
+<p class="ver">Versión 57 · voz en la sala multijugador</p>
 <script>
 {
 const cv=document.getElementById('g');let ctx=cv.getContext('2d');
@@ -198,18 +199,18 @@ function mqConnect(url){return new Promise((res,rej)=>{let c;try{c=window.mqtt.c
 function mqttRooms(){return{peers:()=>[],onPeers:()=>()=>{},presence:async()=>{},
  join:async(name)=>{let code=name.replace(/^sa-/,'');const mm=/^(.*\d)([ehm])$/.exec(code);let order=BROKERS;if(mm){code=mm[1];order=[BROKERS.find(b=>b[0]===mm[2]),...BROKERS.filter(b=>b[0]!==mm[2])]}
   let cl=null,used=null;for(const b of order){try{cl=await mqConnect(b[1]);used=b;break}catch(e){}}if(!cl)throw{code:'p2p',message:'server-timeout'};
-  const me='p'+Math.random().toString(36).slice(2,9),base='superaventura/v2/'+code+'/p/',others=new Map(),seen=new Map(),ls=[],pres={};let open=true,sendT=0,done=false;
+  const me='p'+Math.random().toString(36).slice(2,9),base='superaventura/v2/'+code+'/p/',vbase='superaventura/v2/'+code+'/v/',vls=[],others=new Map(),seen=new Map(),ls=[],pres={};let open=true,sendT=0,done=false;
   const fire=()=>{for(const f of ls)try{f({})}catch(e){}};
-  cl.subscribe(base+'+');cl.on('message',(t,buf)=>{if(done||t.indexOf(base)!==0)return;const id=t.slice(base.length);if(id===me||!/^[a-z0-9]{2,12}$/.test(id))return;let d;try{d=JSON.parse(String(buf))}catch(e){return}
+  cl.subscribe(base+'+');cl.subscribe(vbase+'+');cl.on('message',(t,buf)=>{if(done)return;if(t.indexOf(vbase)===0){const vid=t.slice(vbase.length);if(vid!==me)for(const f of vls)try{f(vid,String(buf))}catch(e){}return}if(t.indexOf(base)!==0)return;const id=t.slice(base.length);if(id===me||!/^[a-z0-9]{2,12}$/.test(id))return;let d;try{d=JSON.parse(String(buf))}catch(e){return}
    if(!d||typeof d!=='object')return;if(d.bye){others.delete(id);seen.delete(id)}else{d._t=performance.now();others.set(id,d);seen.set(id,Date.now())}fire()});
-  cl.on('connect',()=>{open=true;cl.subscribe(base+'+')});cl.on('offline',()=>{open=false});cl.on('close',()=>{open=false});
+  cl.on('connect',()=>{open=true;cl.subscribe(base+'+');cl.subscribe(vbase+'+')});cl.on('offline',()=>{open=false});cl.on('close',()=>{open=false});
   const pub=()=>{try{cl.publish(base+me,JSON.stringify(pres),{qos:0})}catch(e){}};
   const iv=setInterval(()=>{if(done)return;pub();const n=Date.now();let ch=false;for(const [id,t] of seen)if(n-t>6000){seen.delete(id);others.delete(id);ch=true}if(ch)fire()},1000);
   const api={name,code:code+used[0],server:used[0],
    peers:()=>{const arr=[{peer:me,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:pres}];for(const [id,pp] of others)arr.push({peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:pp});return arr},
    onPeers:(f)=>{ls.push(f);setTimeout(()=>f({}),0);return()=>{}},
    presence:async(patch)=>{Object.assign(pres,patch);const n=performance.now();if(n-sendT>45){sendT=n;pub()}},
-   connected:()=>open,emit:async()=>{},on:()=>()=>{},
+   connected:()=>open,emit:async()=>{},on:()=>()=>{},voiceSend:(m)=>{try{cl.publish(vbase+me,m,{qos:0})}catch(e){}},onVoice:(f)=>{vls.push(f)},
    leave:async()=>{if(done)return;done=true;clearInterval(iv);try{cl.publish(base+me,JSON.stringify({bye:1}),{qos:0});setTimeout(()=>{try{cl.end(true)}catch(_){}},300)}catch(e){}}};
   return api}}}
 function peerRooms(){const PRE='superaventura-v1-';
@@ -284,7 +285,7 @@ async function joinRoom(code){code=cleanCode(code);isHost=hostNext;hostNext=fals
  if(!RM){rstat('No se puede conectar a salas desde aquí: abre el juego en Claude con tu cuenta.');return}
  rstat('Conectando…');try{if(room){await room.leave().catch(()=>{});room=null}room=await RM.join('sa-'+code);roomCode=room.code||code;ghosts.clear();
   room.onPeers(()=>soon('pl',()=>{renderPlayers();maybeAutoGo()}),()=>{rstat(P2P?'Se cerró la sala (quien la creó salió del juego).':'Se perdió la conexión con la sala.');room=null;roomCode='';showRoomUI();renderPlayers()});
-  RM.presence({sala:code}).catch(()=>{});setHash(roomCode);showRoomUI();rstat('');renderPlayers();renderOpen();setTimeout(maybeAutoGo,1500)}
+  RM.presence({sala:code}).catch(()=>{});if(room.onVoice)room.onVoice(voxRecv);voxUI();setHash(roomCode);showRoomUI();rstat('');renderPlayers();renderOpen();setTimeout(maybeAutoGo,1500)}
  catch(e){room=null;showRoomUI();rstat(P2P?p2pMsg(e&&e.message,code):e&&e.code==='not_permitted'?'Tu cuenta no puede usar salas en este juego.':'No se pudo entrar a la sala. Intenta de nuevo.')}}
 function p2pMsg(t,code){const m={'peer-unavailable':'No hay ninguna sala abierta con el código «'+code+'». Revisa que esté bien escrito y que quien la creó tenga el juego abierto en ese momento (sin cerrarlo ni bloquear el celular).',
  'server-timeout':'No se pudo llegar a ningún servidor de salas desde esta red. Prueben con datos móviles u otra red, y abran el archivo con Chrome.',
@@ -308,7 +309,7 @@ $('invLink').addEventListener('focus',e=>e.target.select());
 $('copyInv').addEventListener('click',()=>{const msg=inviteMsg();const inp=$('invLink');inp.focus();inp.select();
  const ok=()=>rstat('¡Invitación copiada! Pégala en WhatsApp, Teams o correo.'),manual=()=>rstat('Mantén presionado el link de arriba (o Ctrl+C) para copiarlo.');
  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(msg).then(ok,()=>{try{document.execCommand('copy')?ok():manual()}catch(_){manual()}});else{document.execCommand('copy')?ok():manual()}}catch(e){manual()}});
-$('leaveRoom').addEventListener('click',async()=>{if(room)await room.leave().catch(()=>{});room=null;isHost=false;if(state==='lobby')state='title';roomCode='';ghosts.clear();if(RM)RM.presence({sala:null}).catch(()=>{});setHash('');showRoomUI();rstat('Saliste de la sala.');renderPlayers();renderOpen()});
+$('leaveRoom').addEventListener('click',async()=>{if(VOX.on)micOff();if(room)await room.leave().catch(()=>{});room=null;setTimeout(voxUI,50);isHost=false;if(state==='lobby')state='title';roomCode='';ghosts.clear();if(RM)RM.presence({sala:null}).catch(()=>{});setHash('');showRoomUI();rstat('Saliste de la sala.');renderPlayers();renderOpen()});
 function hostPeer(){return room?room.peers().find(pe=>pe.presence&&pe.presence.g&&pe.presence.g.h):null}
 function roomStarted(){if(!room)return false;return room.peers().some(pe=>!(pe.isMe&&pe.sameTab)&&pe.presence&&pe.presence.g&&pe.presence.g.v)}
 function startMatch(){if(!isHost||state!=='lobby')return;goT=Date.now();NET.roster=room.peers().filter(pe=>!(pe.isMe&&pe.sameTab)&&pe.presence&&pe.presence.g&&pe.presence.g.rd).slice(0,3).map(pe=>[pe.peer,CH[pe.presence.g.c]?pe.presence.g.c:0,String(whoName(pe,pe.presence.g)).split(' ')[0].slice(0,8)]);sendPresence();SFX.flag();lobT=-36}
@@ -330,7 +331,7 @@ function drawLobby(){camX=fr*.4;const keep=L;L={theme:'day',w:1e9,g:[]};backgrou
 function renderPlayers(){const ul=$('plist');ul.textContent='';if(!room)return;resolveNames(room.peers().map(q=>q.by));
  for(const pe of room.peers()){const g=pe.presence&&pe.presence.g;const li=document.createElement('li');const sp=document.createElement('span');
   const nm=whoName(pe,g);const me=pe.isMe&&pe.sameTab;
-  sp.textContent=(g&&g.h?'👑 ':'')+(me?'Tú: ':'')+nm+(g&&CH[g.c]?' ('+CH[g.c].nom+')':'')+(g&&g.rd&&!g.v?' · ✓ LISTO':'')+(g&&Number.isInteger(g.l)&&g.l>=0&&g.l<LV.length?' · Nivel '+lvlName(g.l):' · eligiendo personaje');li.appendChild(sp);
+  sp.textContent=((me?VOX.talk.me&&performance.now()-VOX.talk.me<1300:VOX.talk[pe.peer])?'🔊 ':pe.presence&&pe.presence.mic?'🎤 ':'')+(g&&g.h?'👑 ':'')+(me?'Tú: ':'')+nm+(g&&CH[g.c]?' ('+CH[g.c].nom+')':'')+(g&&g.rd&&!g.v?' · ✓ LISTO':'')+(g&&Number.isInteger(g.l)&&g.l>=0&&g.l<LV.length?' · Nivel '+lvlName(g.l):' · eligiendo personaje');li.appendChild(sp);
   if(!me&&g&&Number.isInteger(g.l)&&g.l>=0&&g.l<LV.length&&g.l!==li_cur()){const bt=document.createElement('button');bt.textContent='Ir a su nivel';bt.addEventListener('click',()=>{li_go(g.l)});li.appendChild(bt)}
   ul.appendChild(li)}
  const sb=$('startMatch'),lw=$('lobbyWait');if(sb){sb.hidden=!isHost;sb.disabled=!(state==='lobby');lw.textContent=isHost?(state==='lobby'?'Cuando todos tengan ✓ LISTO, oprime «Iniciar partida» y entran todos al tiempo.':'Escoge tu personaje y oprime Jugar (Enter) para quedar listo; luego podrás iniciar la partida.'):(state==='lobby'?'✓ Estás listo. Esperando a que el creador de la sala inicie la partida…':'Escoge tu personaje y oprime Jugar (Enter) para quedar ✓ LISTO.')}}
@@ -392,6 +393,29 @@ document.getElementById('edDone').addEventListener('click',()=>{document.body.cl
  addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const x=Math.max(3,Math.min(97,(e.clientX-drag.ox)/innerWidth*100)),y=Math.max(4,Math.min(96,(e.clientY-drag.oy)/innerHeight*100));drag.b.style.left=x+'%';drag.b.style.top=y+'%'},true);
  const end=e=>{if(!drag||e.pointerId!==drag.id)return;const ok=isLand()?'L':'P',L=PADS.pos[ok]=PADS.pos[ok]||{};L[drag.b.dataset.k]=[parseFloat(drag.b.style.left),parseFloat(drag.b.style.top)];savePad();drag=null};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true)}
 ['resize','orientationchange'].forEach(ev=>addEventListener(ev,()=>setTimeout(()=>{applyPad();},150)));setTimeout(applyPad,50);
+/* ---------- voz en sala (walkie-talkie por el servidor de la sala) ---------- */
+const VOX={on:false,listen:true,stream:null,src:null,proc:null,buf:[],hang:0,seq:0,next:{},talk:{},vol:1};
+function mulaw(x){const s=x<0?0x80:0;let v=Math.min(32635,Math.abs(x*32767))+132,e=7;for(let m=0x4000;(v&m)===0&&e>0;m>>=1)e--;const mm=(v>>(e+3))&0x0f;return~(s|(e<<4)|mm)&0xff}
+const MUT=(()=>{const t=new Float32Array(256);for(let i=0;i<256;i++){const u=~i&0xff,s=u&0x80,e=(u>>4)&7,m=u&0x0f;let v=((m<<3)+132)<<e;v-=132;t[i]=(s?-v:v)/32768}return t})();
+function voxSup(){return!!(room&&room.voiceSend&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
+async function micOn(){if(!voxSup()){rstat(room&&!room.voiceSend?'La voz funciona en el enlace de GitHub (el juego abierto en el navegador).':'Este navegador no permite usar el micrófono aquí (ábrelo con https, por ejemplo el enlace de GitHub).');return}
+ audioInit();try{VOX.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){rstat('No se pudo usar el micrófono: revisa el permiso del navegador para este sitio.');return}
+ VOX.src=AC.createMediaStreamSource(VOX.stream);VOX.proc=AC.createScriptProcessor(4096,1,1);const ratio=AC.sampleRate/8000;let acc=0;
+ VOX.proc.onaudioprocess=ev=>{const inp=ev.inputBuffer.getChannelData(0);let sum=0;for(let i=0;i<inp.length;i++)sum+=inp[i]*inp[i];const rms=Math.sqrt(sum/inp.length);if(rms>.012)VOX.hang=6;
+  for(let p=acc;p<inp.length;p+=ratio)VOX.buf.push(inp[Math.floor(p)]);acc=(acc+Math.ceil((inp.length-acc)/ratio)*ratio)-inp.length;
+  if(VOX.buf.length>=2000){const chunk=VOX.buf.splice(0,2000);if(VOX.hang>0){VOX.hang--;let bin='';for(const x of chunk)bin+=String.fromCharCode(mulaw(x));room&&room.voiceSend(JSON.stringify({s:++VOX.seq,d:btoa(bin)}));VOX.talk.me=performance.now()}}
+  ev.outputBuffer.getChannelData(0).fill(0)};
+ VOX.src.connect(VOX.proc);VOX.proc.connect(AC.destination);VOX.on=true;room.presence({mic:1}).catch(()=>{});voxUI();renderPlayers()}
+function micOff(){VOX.on=false;try{VOX.proc&&VOX.proc.disconnect();VOX.src&&VOX.src.disconnect();VOX.stream&&VOX.stream.getTracks().forEach(t=>t.stop())}catch(_){}VOX.proc=VOX.src=VOX.stream=null;VOX.buf=[];if(room)room.presence({mic:0}).catch(()=>{});voxUI();renderPlayers()}
+function voxRecv(id,raw){const was0=VOX.talk[id]&&performance.now()-VOX.talk[id]<1200;VOX.talk[id]=performance.now();if(!was0)soon('pl',renderPlayers);if(!AC)audioInit();if(!VOX.listen||!AC)return;let d;try{d=JSON.parse(raw)}catch(e){return}if(!d||!d.d)return;const bin=atob(d.d),n=bin.length,sr=AC.sampleRate,outN=Math.floor(n*sr/8000),buf=AC.createBuffer(1,outN,sr),o=buf.getChannelData(0);
+ const pcm=new Float32Array(n);for(let i=0;i<n;i++)pcm[i]=MUT[bin.charCodeAt(i)];for(let i=0;i<outN;i++){const x=i*8000/sr,k=Math.floor(x),f=x-k;o[i]=(pcm[k]||0)*(1-f)+(pcm[k+1]||pcm[k]||0)*f}
+ const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.6*VOX.vol;s.buffer=buf;s.connect(g);g.connect(AC.destination);const now=AC.currentTime;let t=VOX.next[id]||0;if(t<now+.04||t>now+1.2)t=now+.12;s.start(t);VOX.next[id]=t+buf.duration;
+ const was=VOX.talk[id]&&performance.now()-VOX.talk[id]<1200;VOX.talk[id]=performance.now();if(!was)soon('pl',renderPlayers)}
+function voxUI(){const b=$('micBtn'),l=$('lisBtn'),f=$('micFab');if(b){b.textContent=VOX.on?'🎤 Micrófono: encendido':'🎤 Activar micrófono';b.classList.toggle('sala',VOX.on)}if(l)l.textContent=VOX.listen?'🔊 Escuchar a los demás: sí':'🔇 Escuchar a los demás: no';
+ if(f){f.hidden=!room;f.textContent=VOX.on?'🎤':'🎙️';f.classList.toggle('live',VOX.on)}}
+setInterval(()=>{let ch=false;for(const k in VOX.talk)if(performance.now()-VOX.talk[k]>1300){delete VOX.talk[k];ch=true}if(ch&&room)soon('pl',renderPlayers);voxUI()},700);
+
+$('micBtn').addEventListener('click',()=>{VOX.on?micOff():micOn()});$('lisBtn').addEventListener('click',()=>{VOX.listen=!VOX.listen;voxUI()});$('micFab').addEventListener('click',e=>{e.stopPropagation();VOX.on?micOff():micOn()});
 const muteBtn=document.getElementById('mute');let muted=false;
 const toggleMute=()=>{muted=!muted;muteBtn.textContent='♪ Sonido: '+(muted?'no':'sí')};
 muteBtn.addEventListener('click',toggleMute);
