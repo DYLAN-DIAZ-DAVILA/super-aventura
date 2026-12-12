@@ -88,11 +88,17 @@ canvas{touch-action:none}
  .grp{position:fixed;z-index:30;margin:0;bottom:max(12px,env(safe-area-inset-bottom))}
  .grp.l{left:max(14px,env(safe-area-inset-left));grid-template-columns:repeat(3,52px);grid-template-rows:56px 48px;gap:6px}.grp.l .emo,.grp.l .psh{width:52px;height:48px;font-size:6px}.grp.l .k{width:52px;height:56px;font-size:14px}.grp.l .dn{width:52px;height:48px}
  .grp.r{right:max(14px,env(safe-area-inset-right));grid-template-columns:56px 68px;grid-template-rows:40px 68px;gap:6px}.grp.r .b{width:56px;height:56px}.grp.r .a{width:68px;height:68px}.grp.r .run{height:40px;font-size:8px}
- .grp .k{opacity:.38;box-shadow:none!important}.grp .k.on{opacity:.75}
+ .grp .k{opacity:var(--po,.4);box-shadow:none!important}.grp .k.on{opacity:min(1,calc(var(--po,.4) + .35))}
  .bar{display:none;position:fixed;z-index:40;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;padding:14px;border:0;border-radius:16px;background:rgba(10,16,40,.94);max-width:80vw;box-shadow:0 10px 30px rgba(0,0,0,.6)}
  body.barOpen .bar{display:flex}
  .room{position:fixed;z-index:45;inset:4vh 8vw;margin:0;overflow:auto;background:rgba(10,16,40,.97)}
- #lsMenu{display:block!important;opacity:.55}}
+ #lsMenu{display:block!important;opacity:.55}#menuTog{display:none!important}}
+#menuTog{min-width:150px}.bar .btn:not(#menuTog){display:none}body.barOpen .bar .btn:not(#menuTog){display:inline-flex}body.barOpen #menuTog{background:var(--gold,#ffcc33);color:#1d2b53}
+#ajustes{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.55)}#ajustes[hidden]{display:none}
+.ajb{background:#1d2b53;border-radius:16px;padding:16px 18px;display:grid;gap:12px;min-width:260px;max-width:90vw;max-height:90vh;overflow:auto;color:#fff;font-size:14px}.ajb b{color:var(--gold)}.ajb label{display:grid;gap:4px}.ajb input[type=range]{width:100%}.ajr{display:flex;gap:8px;justify-content:space-between}.ajn{margin:0;font-size:12px;opacity:.8}
+#edMinus,#edPlus{min-width:38px;font-size:16px;padding:4px 10px}#edSz{min-width:44px;text-align:center;color:#fff}#editBar{display:none;position:fixed;z-index:61;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:8px;align-items:center;background:rgba(10,16,40,.92);color:#ffcc33;padding:8px 10px;border-radius:12px;font:9px 'Press Start 2P',monospace;white-space:nowrap}
+body.editPad #editBar{display:flex}body.editPad .grp .k{opacity:.9!important;outline:2px dashed #ffcc33;outline-offset:2px}
+.grp .k{transform:scale(calc(var(--ps,1) * var(--bs,1)))}body.editPad .grp .k.selb{outline:3px solid #fff!important}.grp .k.cust{opacity:var(--po,.4)}.grp .k.cust.on{opacity:min(1,calc(var(--po,.4) + .35))}.grp .k.cust{position:fixed;margin:0;z-index:31;transform:translate(-50%,-50%) scale(calc(var(--ps,1) * var(--bs,1)))}
 #lsMenu{display:none;position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:40px;height:34px;border:0;border-radius:10px;background:rgba(10,16,40,.7);color:#fff;font:14px system-ui;touch-action:manipulation}
 #fsHint{display:none;position:fixed;z-index:42;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(10,16,40,.85);color:#ffcc33;font:9px 'Press Start 2P',monospace;padding:8px 12px;border-radius:10px;pointer-events:none}
 body.fsAsk #fsHint{display:block}
@@ -105,9 +111,15 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <h1 class="logo" aria-label="Súper Aventura"><span class="star">★</span><span style="--i:0">S</span><span style="--i:1">Ú</span><span style="--i:2">P</span><span style="--i:3">E</span><span style="--i:4">R</span><span style="--i:5">&nbsp;</span><span style="--i:6">A</span><span style="--i:7">V</span><span style="--i:8">E</span><span style="--i:9">N</span><span style="--i:10">T</span><span style="--i:11">U</span><span style="--i:12">R</span><span style="--i:13">A</span><span class="star s2">★</span></h1>
 
 <div class="shell"><div class="screen"><div class="unlock" id="unlock" hidden><div class="ub"><b>Equipo secreto</b><p>Escribe la clave del equipo para desbloquearlo</p><input id="ukey" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave" aria-label="Clave"><div class="rrow ucen"><button class="btn sala" id="uok">Desbloquear</button><button class="btn" id="ucancel">Cancelar</button></div><p id="umsg" class="umsg"></p></div></div><canvas id="g" aria-label="Juego de plataformas" tabindex="0"></canvas></div>
-<div class="pad" id="pad"><div class="grp l"><button class="k" data-k="l" aria-label="Izquierda">◀</button><button class="k" data-k="r" aria-label="Derecha">▶</button><button class="k up" data-k="u" aria-label="Arriba">▲</button><button class="k dn" data-k="d" aria-label="Agacharse">▼</button><button class="k emo" data-k="e" aria-label="Emote: bailar">EMOTE</button></div>
+<div class="pad" id="pad"><div class="grp l"><button class="k" data-k="l" aria-label="Izquierda">◀</button><button class="k" data-k="r" aria-label="Derecha">▶</button><button class="k up" data-k="u" aria-label="Arriba">▲</button><button class="k dn" data-k="d" aria-label="Agacharse">▼</button></div>
 <div class="grp r"><button class="k run" data-k="c" aria-label="Correr">CORRER</button><button class="k b" data-k="b" aria-label="Disparar">B</button><button class="k a" data-k="j" aria-label="Saltar">A</button></div></div>
-<button id="lsMenu" aria-label="Menú">☰</button><div id="fsHint">Toca la pantalla para jugar en pantalla completa</div><div class="bar"><button class="btn" id="start">▶ Jugar / Pausa</button><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Juegos</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
+<button id="lsMenu" aria-label="Menú">☰</button><div id="fsHint">Toca la pantalla para jugar en pantalla completa</div><div id="ajustes" hidden><div class="ajb"><b>⚙ Ajustes de botones</b>
+<button class="btn" id="ajMove">✥ Mover botones de juego</button><p class="ajn" id="ajNote"></p>
+<label>Tamaño de todos los botones <span id="ajSzV">100%</span><input type="range" id="ajSz" min="70" max="150" step="5" value="100"></label>
+<label>Visibilidad <span id="ajOpV">40%</span><input type="range" id="ajOp" min="15" max="100" step="5" value="40"></label>
+<div class="ajr"><button class="btn" id="ajReset">↺ Restablecer</button><button class="btn sala" id="ajClose">Listo</button></div></div></div>
+<div id="editBar"><span id="edTxt">Arrastra o toca un botón</span><button class="btn" id="edMinus" aria-label="Más pequeño">−</button><span id="edSz">—</span><button class="btn" id="edPlus" aria-label="Más grande">+</button><button class="btn" id="edReset">↺ Restablecer</button><button class="btn sala" id="edDone">✓ Listo</button></div>
+<div class="bar"><button class="btn" id="menuTog" aria-expanded="false">☰ Menú ▾</button><button class="btn" id="start">▶ Jugar / Pausa</button><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Juegos</button><button class="btn" id="ajBtn">⚙ Ajustes</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
 <div class="room" id="room" hidden>
 <p id="acct" class="rstat"></p>
 <div id="outroom"><button class="btn big" id="mkRoom">+ Crear sala nueva</button>
@@ -138,7 +150,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>Túneles secretos:</b> si sobre un tubo aparece una flecha ▼, párate encima y presiona <kbd>↓</kbd> para entrar a un minimundo lleno de monedas. Sales por otro tubo más adelante.</div>
 </div>
 </div></details>
-<p class="ver">Versión 53 · celular de lado: juego en toda la pantalla y botones encima</p>
+<p class="ver">Versión 56 · tamaño de cada botón</p>
 <script>
 {
 const cv=document.getElementById('g');let ctx=cv.getContext('2d');
@@ -166,7 +178,7 @@ const act=new Map(),padOn={};
 function keyAt(x,y){const el=document.elementFromPoint(x,y),b=el&&el.closest?el.closest('[data-k]'):null;return b?b.dataset.k:null}
 function syncPad(){const on=new Set(act.values());document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,v=on.has(k);if(v!==!!padOn[k]){padOn[k]=v;if(v){if(!K[k])pressed[k]=true;K[k]=true;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}else K[k]=false}b.classList.toggle('on',v)})}
 document.querySelectorAll('.grp').forEach(g=>{
- g.addEventListener('pointerdown',e=>{e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(_){}act.set(e.pointerId,keyAt(e.clientX,e.clientY));syncPad();audioInit()});
+ g.addEventListener('pointerdown',e=>{e.preventDefault();if(document.body.classList.contains('editPad'))return;try{g.setPointerCapture(e.pointerId)}catch(_){}act.set(e.pointerId,keyAt(e.clientX,e.clientY));syncPad();audioInit()});
  g.addEventListener('pointermove',e=>{if(!act.has(e.pointerId))return;const k=keyAt(e.clientX,e.clientY);if(k!==act.get(e.pointerId)){act.set(e.pointerId,k);syncPad()}});
  const up=e=>{if(act.delete(e.pointerId))syncPad()};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>g.addEventListener(ev,up));
  g.addEventListener('contextmenu',e=>e.preventDefault())});
@@ -354,7 +366,32 @@ function landCheck(){setVW();const L=isLand();document.body.classList.toggle('fs
 ['orientationchange','resize','fullscreenchange','webkitfullscreenchange'].forEach(ev=>addEventListener(ev,()=>setTimeout(landCheck,120)));setTimeout(landCheck,300);
 addEventListener('pointerdown',e=>{if(isLand()&&!inFS()&&!e.target.closest('#lsMenu,.bar,.room,.unlock')){goFS();setTimeout(landCheck,400)}},{capture:true});
 document.getElementById('lsMenu').addEventListener('click',e=>{e.stopPropagation();const rm=document.getElementById('room');if(rm&&!rm.hidden){rm.hidden=true;document.body.classList.remove('barOpen');return}document.body.classList.toggle('barOpen')});
-document.querySelector('.bar').addEventListener('click',e=>{if(e.target.closest('.btn')&&isLand()&&e.target.id!=='roomBtn')setTimeout(()=>document.body.classList.remove('barOpen'),150)});
+document.querySelector('.bar').addEventListener('click',e=>{const bt=e.target.closest('.btn');if(bt&&bt.id!=='menuTog'&&bt.id!=='roomBtn'&&bt.id!=='mute')setTimeout(()=>document.body.classList.remove('barOpen'),150)});
+/* ---------- ajustes de botones ---------- */
+const PADK='sa_pad2';let PADS={pos:{},sc:100,op:40,bs:{}};try{const v=JSON.parse(localStorage.getItem(PADK)||'null');if(v)PADS=Object.assign(PADS,v);PADS.bs=PADS.bs||{}}catch(_){}
+const savePad=()=>{try{localStorage.setItem(PADK,JSON.stringify(PADS))}catch(_){}};
+function applyPad(){const r=document.documentElement.style;r.setProperty('--ps',PADS.sc/100);r.setProperty('--po',PADS.op/100);const land=isLand(),pos=PADS.pos[land?'L':'P']||{};
+ document.querySelectorAll('.grp [data-k]').forEach(b=>{b.style.setProperty('--bs',(PADS.bs[b.dataset.k]||100)/100);const q=pos[b.dataset.k];if(q){b.classList.add('cust');b.style.left=q[0]+'%';b.style.top=q[1]+'%'}else{b.classList.remove('cust');b.style.left='';b.style.top=''}});
+ const sz=document.getElementById('ajSz'),op=document.getElementById('ajOp');sz.value=PADS.sc;op.value=PADS.op;document.getElementById('ajSzV').textContent=PADS.sc+'%';document.getElementById('ajOpV').textContent=PADS.op+'%'}
+const aj=document.getElementById('ajustes');
+document.getElementById('ajBtn').addEventListener('click',()=>{document.getElementById('ajNote').textContent='Toca «Mover»: arrastra cada botón con el dedo y, si tocas uno, puedes agrandarlo (+) o achicarlo (−). '+(isLand()?'(Se guarda para el celular de lado.)':'(Se guarda para el celular derecho; de lado tiene su propia ubicación.)');aj.hidden=false;document.body.classList.remove('barOpen')});
+document.getElementById('ajClose').addEventListener('click',()=>{aj.hidden=true;cv.focus()});
+document.getElementById('ajSz').addEventListener('input',e=>{PADS.sc=+e.target.value;savePad();applyPad()});
+document.getElementById('ajOp').addEventListener('input',e=>{PADS.op=+e.target.value;savePad();applyPad()});
+const resetPad=()=>{PADS={pos:{},sc:100,op:40,bs:{}};savePad();applyPad()};
+document.getElementById('ajReset').addEventListener('click',resetPad);document.getElementById('edReset').addEventListener('click',()=>{delete PADS.pos[isLand()?'L':'P'];PADS.bs={};savePad();applyPad();selB(null)});
+let selK=null;const KN={l:'◀',r:'▶',u:'▲',d:'▼',c:'CORRER',b:'B',j:'A'};
+function selB(k){selK=k;document.querySelectorAll('.grp [data-k]').forEach(b=>b.classList.toggle('selb',b.dataset.k===k));document.getElementById('edTxt').textContent=k?'Botón '+(KN[k]||k)+':':'Arrastra o toca un botón';document.getElementById('edSz').textContent=k?(PADS.bs[k]||100)+'%':'—'}
+const bump2=d=>{if(!selK)return;PADS.bs[selK]=Math.max(50,Math.min(220,(PADS.bs[selK]||100)+d));savePad();applyPad();selB(selK)};
+document.getElementById('edMinus').addEventListener('click',()=>bump2(-10));document.getElementById('edPlus').addEventListener('click',()=>bump2(10));
+document.getElementById('menuTog').addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('barOpen');e.currentTarget.setAttribute('aria-expanded',document.body.classList.contains('barOpen'))});
+let edPaused=false;document.getElementById('ajMove').addEventListener('click',()=>{aj.hidden=true;document.body.classList.add('editPad');edPaused=state==='play';if(edPaused)pressed.p=true});
+document.getElementById('edDone').addEventListener('click',()=>{document.body.classList.remove('editPad');selB(null);if(edPaused&&state==='pause')pressed.p=true;edPaused=false;cv.focus()});
+{let drag=null;addEventListener('pointerdown',e=>{if(!document.body.classList.contains('editPad'))return;const b=e.target.closest&&e.target.closest('.grp [data-k]');if(!b)return;e.preventDefault();e.stopPropagation();const r=b.getBoundingClientRect();selB(b.dataset.k);drag={b,id:e.pointerId,ox:e.clientX-(r.left+r.width/2),oy:e.clientY-(r.top+r.height/2)};
+  if(!b.classList.contains('cust')){b.classList.add('cust');b.style.left=((r.left+r.width/2)/innerWidth*100)+'%';b.style.top=((r.top+r.height/2)/innerHeight*100)+'%'}},true);
+ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const x=Math.max(3,Math.min(97,(e.clientX-drag.ox)/innerWidth*100)),y=Math.max(4,Math.min(96,(e.clientY-drag.oy)/innerHeight*100));drag.b.style.left=x+'%';drag.b.style.top=y+'%'},true);
+ const end=e=>{if(!drag||e.pointerId!==drag.id)return;const ok=isLand()?'L':'P',L=PADS.pos[ok]=PADS.pos[ok]||{};L[drag.b.dataset.k]=[parseFloat(drag.b.style.left),parseFloat(drag.b.style.top)];savePad();drag=null};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true)}
+['resize','orientationchange'].forEach(ev=>addEventListener(ev,()=>setTimeout(()=>{applyPad();},150)));setTimeout(applyPad,50);
 const muteBtn=document.getElementById('mute');let muted=false;
 const toggleMute=()=>{muted=!muted;muteBtn.textContent='♪ Sonido: '+(muted?'no':'sí')};
 muteBtn.addEventListener('click',toggleMute);
