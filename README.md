@@ -33,6 +33,7 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
   - **PC:** A / D o flechas para moverte, Espacio o W para saltar, X para lanzar, Shift para correr.
   - **Celular:** palanca táctil y botones.
   - También funciona con **mando**.
+- **Mascotas:** cada personaje lleva la misma mascota del 2D (águila blanca, gatico, pan francés, cocker, gato gordito, pug, mini personita y shih tzu) que lo sigue; el águila vuela cuando saltas. Yefreed no lleva mascota, igual que en el 2D.
 - Necesita abrirse desde internet (GitHub Pages) o desde un servidor local. Si se abre con doble clic, el navegador bloquea las fotos de las caras.
 
 Pendiente: 1-4 El castillo del cangrejo rey (lava, barras de fuego y jefe), mundos 2 y 3.
@@ -51,5 +52,6 @@ python pruebas/prueba_3d.py . <carpeta-para-capturas>
 python pruebas/prueba_ropa_3d.py . <carpeta-para-capturas>   (cara y ropa del 3D)
 python pruebas/prueba_controles_3d.py . <carpeta-para-capturas>   (controles en celular simulado, bailes, sonido)
 python pruebas/prueba_poderes_3d.py . <carpeta-para-capturas>   (proteína, moto, cojines)
+python pruebas/prueba_mascotas_3d.py . <carpeta-para-capturas>   (mascotas del 2D en el 3D)
 python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
 ```
