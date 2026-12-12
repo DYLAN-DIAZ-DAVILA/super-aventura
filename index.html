@@ -120,7 +120,10 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <button id="lsMenu" aria-label="Menú">☰</button><button id="micFab" hidden aria-label="Micrófono">🎙️</button><div id="fsHint">Toca la pantalla para jugar en pantalla completa</div><div id="ajustes" hidden><div class="ajb"><b>⚙ Ajustes de botones</b>
 <button class="btn" id="ajMove">✥ Mover botones de juego</button><p class="ajn" id="ajNote"></p>
 <label>Tamaño de todos los botones <span id="ajSzV">100%</span><input type="range" id="ajSz" min="70" max="150" step="5" value="100"></label>
-<label>Visibilidad <span id="ajOpV">40%</span><input type="range" id="ajOp" min="15" max="100" step="5" value="40"></label>
+<label>Volumen de la música <span id="ajMuV">100%</span><input type="range" id="ajMu" min="0" max="200" step="10" value="100"></label>
+<label>Volumen de los efectos <span id="ajSfV">100%</span><input type="range" id="ajSf" min="0" max="200" step="10" value="100"></label>
+<p class="ajn">Si no oyes nada en iPhone, revisa que el interruptor de silencio del lateral no esté activado y sube el volumen.</p>
+<label>Visibilidad de los botones <span id="ajOpV">40%</span><input type="range" id="ajOp" min="15" max="100" step="5" value="40"></label>
 <div class="ajr"><button class="btn" id="ajReset">↺ Restablecer</button><button class="btn sala" id="ajClose">Listo</button></div></div></div>
 <div id="editBar"><span id="edTxt">Arrastra o toca un botón</span><button class="btn" id="edMinus" aria-label="Más pequeño">−</button><span id="edSz">—</span><button class="btn" id="edPlus" aria-label="Más grande">+</button><button class="btn" id="edReset">↺ Restablecer</button><button class="btn sala" id="edDone">✓ Listo</button></div>
 <div class="bar"><button class="btn" id="menuTog" aria-expanded="false">☰ Menú ▾</button><button class="btn" id="start">▶ Jugar / Pausa</button><button class="btn" id="keyBtn">🔑 Clave</button><button class="btn" id="restart">↺ Reiniciar</button><button class="btn" id="menu">☰ Juegos</button><button class="btn" id="ajBtn">⚙ Ajustes</button><button class="btn" id="mute">♪ Sonido: sí</button><button class="btn" id="fs">⛶ Pantalla completa</button><button class="btn sala" id="roomBtn">Sala multijugador</button></div>
@@ -154,7 +157,7 @@ kbd{font:11px 'Press Start 2P',monospace;background:#f5f1e6;color:#1d2b53;border
 <div><b>Túneles secretos:</b> si sobre un tubo aparece una flecha ▼, párate encima y presiona <kbd>↓</kbd> para entrar a un minimundo lleno de monedas. Sales por otro tubo más adelante.</div>
 </div>
 </div></details>
-<p class="ver">Versión 59 · Dylan en el equipo de Fonchis y menú horizontal compacto</p>
+<p class="ver">Versión 60 · música más fuerte y control de volumen</p>
 <script>
 {
 const cv=document.getElementById('g');let ctx=cv.getContext('2d');
@@ -380,6 +383,9 @@ function applyPad(){const r=document.documentElement.style;r.setProperty('--ps',
 const aj=document.getElementById('ajustes');
 document.getElementById('ajBtn').addEventListener('click',()=>{document.getElementById('ajNote').textContent='Toca «Mover»: arrastra cada botón con un dedo. Para cambiar su forma, toca el botón y luego estíralo o encógelo con dos dedos (de lado = ancho, arriba/abajo = alto). También puedes usar + y −. '+(isLand()?'(Se guarda para el celular de lado.)':'(Se guarda para el celular derecho; de lado tiene su propia ubicación.)');aj.hidden=false;document.body.classList.remove('barOpen')});
 document.getElementById('ajClose').addEventListener('click',()=>{aj.hidden=true;cv.focus()});
+const volUI=()=>{document.getElementById('ajMu').value=VOL.m;document.getElementById('ajSf').value=VOL.s;document.getElementById('ajMuV').textContent=VOL.m+'%';document.getElementById('ajSfV').textContent=VOL.s+'%'};setTimeout(volUI,0);
+const volSet=()=>{try{localStorage.setItem('sa_vol',JSON.stringify(VOL))}catch(_){}audioInit();if(AC){busM();busS()}volUI()};
+document.getElementById('ajMu').addEventListener('input',e=>{VOL.m=+e.target.value;volSet()});document.getElementById('ajSf').addEventListener('input',e=>{VOL.s=+e.target.value;volSet();snd(660,.08,'square',0,.06)});
 document.getElementById('ajSz').addEventListener('input',e=>{PADS.sc=+e.target.value;savePad();applyPad()});
 document.getElementById('ajOp').addEventListener('input',e=>{PADS.op=+e.target.value;savePad();applyPad()});
 const resetPad=()=>{PADS={pos:{},sc:100,op:40,bs:{},bw:{},bh:{}};savePad();applyPad()};
@@ -432,9 +438,15 @@ const toggleMute=()=>{muted=!muted;muteBtn.textContent='♪ Sonido: '+(muted?'no
 muteBtn.addEventListener('click',toggleMute);
 
 /* ---------- sonido ---------- */
-let AC=null;
-function audioInit(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
-function snd(f,d,type='square',f2=0,v=.05){if(!AC||muted)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+let AC=null,MBUS=null,SBUS=null,AUNL=false;const VOL={m:100,s:100};try{Object.assign(VOL,JSON.parse(localStorage.getItem('sa_vol')||'{}'))}catch(_){}
+function audioInit(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(_){}
+ try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'||AC.state==='interrupted')AC.resume();
+  if(!AUNL){AUNL=true;const b=AC.createBuffer(1,1,22050),sr=AC.createBufferSource();sr.buffer=b;sr.connect(AC.destination);sr.start(0)}}catch(e){}}
+function busM(){if(!MBUS){const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;MBUS=AC.createGain();MBUS.connect(c);c.connect(AC.destination)}MBUS.gain.value=2.4*VOL.m/100;return MBUS}
+function busS(){if(!SBUS){SBUS=AC.createGain();SBUS.connect(AC.destination)}SBUS.gain.value=1.6*VOL.s/100;return SBUS}
+['touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!AC||AC.state!=='running')audioInit()},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(_){}});
+function snd(f,d,type='square',f2=0,v=.05){if(!AC||muted)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(busS());o.start(t);o.stop(t+d)}catch(e){}}
 const seq=(a,dt,d=.1)=>a.forEach((f,i)=>setTimeout(()=>snd(f,d),i*dt));
 const SFX={jump:()=>snd(260,.2,'square',720),coin:()=>seq([988,1319],70,.15),stomp:()=>snd(220,.14,'triangle',70,.14),bump:()=>snd(130,.08,'square',90),
  power:()=>seq([523,659,784,1047,1319],60),hurt:()=>snd(500,.45,'sawtooth',90),die:()=>seq([660,520,392,262,196],140,.16),shoot:()=>snd(900,.08,'square',300,.04),
@@ -454,10 +466,10 @@ function compose(P,seed){const rn=rng(seed),sc=SC[P.s],deg=i=>{const o=Math.floo
  for(let k=0;k<2;k++){const bar=[];let cur=Math.floor(rn()*4);for(let st=0;st<8;st++){if(st%2===1&&rn()<.35){bar.push(null);continue}if(st%4===0)cur=[0,2,4][Math.floor(rn()*3)]+(rn()<.3?sc.length:0);else cur+=[-2,-1,1,2][Math.floor(rn()*4)];cur=Math.max(-2,Math.min(10,cur));bar.push(cur)}bars.push(bar)}
  const form=[0,0,1,0,0,0,1,1];for(let bi=0;bi<8;bi++){const ch=P.p[bi%4],bar=bars[form[bi]];for(let st=0;st<8;st++){const v=bar[st];m.push(v===null?0:deg(v+ch));const pat=[1,0,2,0,1,0,2,1][st];b.push(pat===1?deg(ch)-24:pat===2?deg(ch+4)-24:0);d.push(st%4===0?1:st%4===2?2:3)}}return{m,b,d}}
 let musOn='',musStep=0,musNext=0,NB=null;
-function note(mid,t,dd,type,v){try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(mid-69)/12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dd);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dd+.02)}catch(e){}}
-function drum(k,t){try{if(k===1){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.15);return}
+function note(mid,t,dd,type,v){try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(mid-69)/12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dd);o.connect(g);g.connect(busM());o.start(t);o.stop(t+dd+.02)}catch(e){}}
+function drum(k,t){try{if(k===1){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(busM());o.start(t);o.stop(t+.15);return}
  if(!NB){NB=AC.createBuffer(1,Math.floor(AC.sampleRate*.2),AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
- const s2=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s2.buffer=NB;f.type=k===2?'bandpass':'highpass';f.frequency.value=k===2?1800:7000;g.gain.setValueAtTime(k===2?.04:.012,t);g.gain.exponentialRampToValueAtTime(.001,t+(k===2?.12:.04));s2.connect(f);f.connect(g);g.connect(AC.destination);s2.start(t);s2.stop(t+.15)}catch(e){}}
+ const s2=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s2.buffer=NB;f.type=k===2?'bandpass':'highpass';f.frequency.value=k===2?1800:7000;g.gain.setValueAtTime(k===2?.04:.012,t);g.gain.exponentialRampToValueAtTime(.001,t+(k===2?.12:.04));s2.connect(f);f.connect(g);g.connect(busM());s2.start(t);s2.stop(t+.15)}catch(e){}}
 function musTick(){if(!AC||AC.state!=='running')return;const bmo=state==='bomb'&&B&&B.ph==='play'&&!B.pause,act=!muted&&(['play','flag','pipe','clear','intro'].includes(state)||bmo);const key=act?(state==='play'&&p.ki>0?'ki':bmo?'k'+((B.mode==='bat'?9:B.stage*3+2)%LP.length):L&&L.bonus?'b':'l'+li):'';
  if(key!==musOn){musOn=key;musStep=0;musNext=AC.currentTime+.05}if(!key)return;
  const kn=key[0]==='k'&&key!=='ki'?+key.slice(1):-1,P=key==='ki'?KI_LP:key==='b'?BONUS_LP:kn>=0?LP[kn]:LP[li]||LP[0];if(!COMP[key])COMP[key]=compose(P,key==='ki'?4242:key==='b'?999:kn>=0?kn*53+3:li*101+7);const S2=COMP[key],dt=60/P.bpm/2;
