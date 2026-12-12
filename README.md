@@ -17,6 +17,10 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
 - Los mismos 9 personajes, con la misma cara del 2D (la foto plana, con su pelo y su gorro), la ropa de cada uno y lo que lanza cada uno.
 - Equipos con candado: sin clave solo se ven los equipos; al escribir la clave aparecen sus personajes.
 - Sala y micrófono (👥): crear sala o entrar con código o enlace, ver a los compañeros en el mismo nivel con su nombre, y hablar con el micrófono (🎙️ durante el juego). Las salas del 3D son aparte de las del 2D.
+- En el celular: botones fijos ◀ ▼ ▶ (se puede deslizar el dedo), SALTAR, LANZAR (sostenerlo también hace correr) y 💃 para bailar. ▼ o S para agacharse.
+- Cada personaje tiene un baile chistoso: lo hace al elegirlo y con E o 💃.
+- Ajustes de sonido (música y efectos) en el menú y en la pausa; se comparten con el 2D.
+- No se escoge nivel: los mundos se pasan en orden.
 - Ropa y accesorio: los mismos del 2D (👕 Ropa y 🎩 Accesorio en el menú y en la pausa). Lo que se elige en un modo aparece en el otro.
 - Niveles 1-1 La pradera, 1-2 La cueva azul y 1-3 Cielo al atardecer, construidos a partir de los mismos mapas del juego clásico.
 - Bloques dorados, ladrillos, arepa (crecer), café (lanzar 3), vida extra, tubos (con el tubo secreto), resorte, cañón, plataformas móviles, punto de control, bandera y castillo.
@@ -40,5 +44,6 @@ Necesitan Python con Playwright (`pip install playwright`) y Google Chrome:
 python pruebas/prueba_voz.py .    (3 jugadores en una sala con micrófono simulado)
 python pruebas/prueba_3d.py . <carpeta-para-capturas>
 python pruebas/prueba_ropa_3d.py . <carpeta-para-capturas>   (cara y ropa del 3D)
+python pruebas/prueba_controles_3d.py . <carpeta-para-capturas>   (controles en celular simulado, bailes, sonido)
 python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
 ```
