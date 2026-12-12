@@ -15,6 +15,8 @@ Plataformas **de lado, como el 2D**, pero con personajes y escenarios en 3D: `av
 En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje). La calidad de gráficos (Alta, Media, Baja) se elige en el menú y baja sola si el equipo va lento.
 
 - Los mismos 9 personajes, con la misma cara del 2D (la foto plana, con su pelo y su gorro), la ropa de cada uno y lo que lanza cada uno.
+- Equipos con candado: sin clave solo se ven los equipos; al escribir la clave aparecen sus personajes.
+- Sala y micrófono (👥): crear sala o entrar con código o enlace, ver a los compañeros en el mismo nivel con su nombre, y hablar con el micrófono (🎙️ durante el juego). Las salas del 3D son aparte de las del 2D.
 - Ropa y accesorio: los mismos del 2D (👕 Ropa y 🎩 Accesorio en el menú y en la pausa). Lo que se elige en un modo aparece en el otro.
 - Niveles 1-1 La pradera, 1-2 La cueva azul y 1-3 Cielo al atardecer, construidos a partir de los mismos mapas del juego clásico.
 - Bloques dorados, ladrillos, arepa (crecer), café (lanzar 3), vida extra, tubos (con el tubo secreto), resorte, cañón, plataformas móviles, punto de control, bandera y castillo.
@@ -24,7 +26,7 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
   - También funciona con **mando**.
 - Necesita abrirse desde internet (GitHub Pages) o desde un servidor local. Si se abre con doble clic, el navegador bloquea las fotos de las caras.
 
-Pendiente: 1-4 El castillo del cangrejo rey (lava, barras de fuego y jefe), mundos 2 y 3 y salas multijugador dentro del 3D.
+Pendiente: 1-4 El castillo del cangrejo rey (lava, barras de fuego y jefe), mundos 2 y 3.
 
 ## Voz en sala
 
@@ -38,4 +40,5 @@ Necesitan Python con Playwright (`pip install playwright`) y Google Chrome:
 python pruebas/prueba_voz.py .    (3 jugadores en una sala con micrófono simulado)
 python pruebas/prueba_3d.py . <carpeta-para-capturas>
 python pruebas/prueba_ropa_3d.py . <carpeta-para-capturas>   (cara y ropa del 3D)
+python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
 ```
