@@ -63,6 +63,29 @@ Pendiente: mundos 2 y 3.
 - El último movimiento enviado a la sala ya no se pierde por el límite de envíos.
 - Un error inesperado ya no detiene el juego para siempre: queda anotado en la consola y el juego sigue.
 
+## Sala: chat, mascotas, bailes, LISTO y TOP (2D y 3D)
+
+- **Chat de la sala:** en el panel de la sala hay una caja para escribir y botones rápidos (👋 😂 💪 🤝 💃). El mensaje sale en una burbuja sobre tu personaje y abajo a la izquierda de la pantalla de todos.
+- **Mascotas de los demás:** en el 3D ahora se ve la mascota de cada compañero a su lado (en el 2D ya se veía). Cris tiene su **perrita negra** con moño rosado, collar rojo y placa dorada de corazón.
+- **Bailes:** el baile de un compañero se ve en el nivel; en la sala de espera del 2D se baila con la tecla E.
+- **LISTO y personaje en vivo:** la lista de jugadores muestra el personaje y la mascota que cada uno está eligiendo, si está bailando y si está LISTO (en el 3D, botón "✓ Estoy listo" del panel de la sala).
+- **TOP de la sala:** ordena a todos por puntaje, sin importar en qué mundo esté cada uno. Sale en el panel de la sala y en la esquina de la pantalla durante el juego.
+- Ya no aparece el letrero "¡Empujón!" cuando te tropiezas con otro jugador (2D y 3D); el empujón sigue funcionando.
+
+## Súper Bombas: los 7 símbolos
+
+Al romper un bloque solo pueden salir estos símbolos:
+
+| Símbolo | Qué hace |
+|---|---|
+| 🧤 Guante azul | Levantas una bomba y se la lanzas a otro |
+| 💣 Bomba | +1 bomba que puedes poner a la vez, cada vez que la coges |
+| 🔥 Llama | La explosión llega más lejos |
+| 🛹 Patín | Pateas las bombas |
+| 👟 Zapatos | Corres más rápido |
+| 💀 Calavera | Te pone lento, casi invisible y pones bombas al azar. Solo se quita pasando por encima de otro personaje (se la pasas a él). No sale en la aventura, porque ahí no hay a quién pasarla |
+| ⭐ Estrella | Un rato invencible |
+
 ## Voz en sala
 
 La voz viaja por una llamada directa entre navegadores (WebRTC), con calidad alta y cancelación de eco. Si con algún jugador la llamada directa no se logra, se usa un respaldo por el servidor de la sala (16 kHz, filtrado y sin chasquidos).
@@ -83,5 +106,7 @@ python pruebas/prueba_nuevos_2d.py . <carpeta-para-capturas>   (2D: Cris y Don D
 python pruebas/prueba_novedades_3d.py . <carpeta-para-capturas>   (selección en PC y celular, trajes, opciones y micrófono, Cris y Don Díaz)
 python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
 python pruebas/prueba_bombas_estres.py [cuadros]   (Súper Bombas 2D: bots en las 5 arenas y la aventura, sin errores ni fases trabadas)
+python pruebas/prueba_bombas_objetos.py [capturas]   (Súper Bombas 2D: solo los 7 símbolos y lo que hace cada uno)
+python pruebas/prueba_sala_interacciones.py [capturas]   (sala 2D y 3D sin internet: chat, mascotas, bailes, LISTO, TOP, perrita de Cris)
 python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, sin internet; pausa, salida del creador, vuelta a la sala)
 ```
