@@ -72,6 +72,11 @@ Pendiente: mundos 2 y 3.
 - **TOP de la sala:** ordena a todos por puntaje, sin importar en qué mundo esté cada uno. Sale en el panel de la sala y en la esquina de la pantalla durante el juego.
 - En Plataformas ya no aparece letrero al tropezar con otro jugador: se quitó "¡Empujón!" (3D) y "¡EMPUJÓN!" / "¡BUM!" (2D). El empujón sigue funcionando.
 
+## 3D: final de nivel y águila
+
+- Al pasar la bandera sale la escena del personaje una sola vez; antes, después de la escena el personaje volvía a bailar y parecía que el final se repetía.
+- El águila avisa antes de lanzarse (sube, aletea rápido, chilla y suelta chispas rojas casi 1 segundo), baja más lento, descansa 3 segundos entre ataques y dos águilas nunca atacan una detrás de otra.
+
 ## Súper Bombas: los 7 símbolos
 
 Al romper un bloque solo pueden salir estos símbolos:
@@ -110,5 +115,6 @@ python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2
 python pruebas/prueba_bombas_estres.py [cuadros]   (Súper Bombas 2D: bots en las 5 arenas y la aventura, sin errores ni fases trabadas)
 python pruebas/prueba_bombas_objetos.py [capturas]   (Súper Bombas 2D: solo los 7 símbolos y lo que hace cada uno)
 python pruebas/prueba_sala_interacciones.py [capturas]   (sala 2D y 3D sin internet: chat, mascotas, bailes, LISTO, TOP, perrita de Cris)
+python pruebas/prueba_aguila_3d.py   (águila del 3D: aviso, velocidad y descanso)
 python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, sin internet; pausa, salida del creador, vuelta a la sala)
 ```
