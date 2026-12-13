@@ -29,7 +29,10 @@ try:
             E("SA3D.hold=false"); pg.wait_for_timeout(900); pg.screenshot(path=os.path.join(OUT, nombre)); E("SA3D.hold=true")
 
         # sonidos de ambiente (necesitan el reloj real)
-        E("SA3D.hold=false"); pg.wait_for_timeout(4500)
+        E("SA3D.hold=false")
+        for _ in range(40):  # en un Chrome sin tarjeta gráfica van muy pocos cuadros por segundo
+            pg.wait_for_timeout(500)
+            if E("SA3D.amb()") > 0: break
         check("Suenan los pájaros del cafetal (sonidos de ambiente)", E("SA3D.amb()") > 0, E("SA3D.amb()"))
         E("SA3D.hold=true")
 

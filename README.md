@@ -14,7 +14,7 @@ Para entrar directo al 2D: `index.html?2d`. Un enlace de sala (con `#código`) e
 Plataformas **de lado, como el 2D**, pero con personajes y escenarios en 3D: `aventura3d.html`.
 En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje). La calidad de gráficos (Alta, Media, Baja) se elige en el menú y baja sola si el equipo va lento.
 
-- Los mismos 9 personajes, con la misma cara del 2D (la foto plana, con su pelo y su gorro), la ropa de cada uno y lo que lanza cada uno.
+- Los mismos 9 personajes del 2D más 2 personajes solo del 3D (Cris y Don Díaz, con la clave fonchis), con la misma cara del 2D (la foto plana, con su pelo y su gorro), la ropa de cada uno y lo que lanza cada uno.
 - Equipos con candado: sin clave solo se ven los equipos; al escribir la clave aparecen sus personajes.
 - Sala y micrófono (👥): crear sala o entrar con código o enlace, ver a los compañeros en el mismo nivel con su nombre, y hablar con el micrófono (🎙️ durante el juego). Las salas del 3D son aparte de las del 2D.
 - En el celular: palanca táctil (hacia abajo para agacharse), SALTAR, LANZAR (sostenerlo también hace correr) y 💃 para bailar. En el teclado, S o ↓ para agacharse.
@@ -24,7 +24,15 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
 - Mundo secreto: el tubo con flecha lleva a una cueva con monedas; el tubo de salida devuelve más adelante.
 - En la sala, arriba a la izquierda se ven las posiciones (🥇🥈🥉) de los que están en el mismo nivel.
 - Cada personaje tiene un baile chistoso: lo hace al elegirlo y con E o 💃.
-- Ajustes de sonido (música y efectos) en el menú y en la pausa; se comparten con el 2D.
+- **⚙️ Opciones** (en el menú y en la pausa), con tres pestañas:
+  - **Sonido:** volumen general, música, efectos, acciones y movimientos, e interfaz; pausar la música y silenciar todo. La música y los efectos se comparten con el 2D.
+  - **Micrófono:** estado del permiso, elegir el micrófono, volumen de entrada, medidor de actividad, "Probar micrófono" (graba 3 segundos y los reproduce) y encender el micrófono de la sala. El micrófono solo se enciende cuando la persona lo pide.
+  - **Gráficos:** vista de lado o cámara libre, y calidad.
+- **Música:** el menú tiene su propia canción; cada mundo, el jefe y el ki tienen la suya, con cambio suave y nunca dos a la vez. Los navegadores solo dejan sonar la música después del primer toque, así que arriba sale "Toca la pantalla para activar la música".
+- **Pantalla de selección:** el personaje va en el centro, de la cabeza a los pies, con los personajes a la izquierda, su tarjeta (habilidad, mascota, salto y lanzamiento) a la derecha y los botones abajo. En el celular, acostado o parado, se reorganiza para no tapar al personaje. Al elegirlo hay una presentación de cine: la cámara llega volando, luces de su color, un aro de energía y su baile.
+- **🦸 Trajes completos (solo 3D):** original, deportivo, urbano, futurista, táctico, elegante, superhéroe (con capa que se mueve), cafetero (ruana y carriel) y astronauta, con telas, costuras y accesorios. Al cambiar de traje el personaje gira y brilla. Se guarda aparte y no cambia la ropa del 2D.
+- **Cris** (clave fonchis): lanza sándwiches y batidos, uno y uno. Empieza cada mundo dormido en su cama y se levanta a jugar; al pasar el mundo se acuesta a dormir y salen las Zzz.
+- **Don Díaz** (clave fonchis): el jefe de la mafia, con su traje a rayas, corbata y sombrero. Saca la pistola y dispara ráfagas de balas. Al pasar el mundo llega en su carro de la mafia, se baja y les dispara a sus rivales.
 - No se escoge nivel: los mundos se pasan en orden.
 - Ropa y accesorio: los mismos del 2D (👕 Ropa y 🎩 Accesorio en el menú y en la pausa). Lo que se elige en un modo aparece en el otro.
 - Mundos con estilo de Colombia: 1-1 El cafetal (matas de café y de plátano, palmas de cera, casas paisas, una chiva, mariposas amarillas y pájaros), 1-2 La mina de sal (estalactitas, vagonetas con sal y luciérnagas) y 1-3 Atardecer en el Caribe (mar con islas, palmeras de coco, casas de colores con buganvilias y guacamayas). Los recorridos son los mismos mapas del juego clásico.
@@ -38,7 +46,7 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
 - **Enemigos colombianos:** el armadillo (se enrolla y rueda hacia ti) y la iguana (da saltos).
 - **Monedas:** granos de café de oro.
 - **Empujón:** al tropezar con otro jugador de la sala, sales empujado y te tambaleas.
-- **Final de cada nivel:** sale la misma escena de cada personaje del 2D y después un baile de victoria con fuegos artificiales.
+- **Final de cada nivel:** sale la misma escena de cada personaje del 2D (Cris y Don Díaz tienen la suya propia) y después un baile de victoria con fuegos artificiales.
 - **Proteína (KI):** onda amarilla de poder, pelo dorado en punta y música movida mientras dura.
 - **Águila blanca:** el enemigo volador y la mascota de Adriana son un águila blanca con alas de plumas y pico amarillo.
 - **Mascotas:** cada personaje lleva la misma mascota del 2D (águila blanca, gatico, pan francés, cocker, gato gordito, pug, mini personita y shih tzu) que lo sigue; el águila vuela cuando saltas. Yefreed no lleva mascota, igual que en el 2D.
@@ -62,5 +70,6 @@ python pruebas/prueba_controles_3d.py . <carpeta-para-capturas>   (controles en 
 python pruebas/prueba_poderes_3d.py . <carpeta-para-capturas>   (proteína, moto, cojines)
 python pruebas/prueba_mascotas_3d.py . <carpeta-para-capturas>   (mascotas del 2D en el 3D)
 python pruebas/prueba_mejoras_3d.py . <carpeta-para-capturas>   (castillo y cangrejo rey, armadillo, iguana, empujón, escena del 2D, baile)
+python pruebas/prueba_novedades_3d.py . <carpeta-para-capturas>   (selección en PC y celular, trajes, opciones y micrófono, Cris y Don Díaz)
 python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
 ```

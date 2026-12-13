@@ -20,13 +20,17 @@ try:
         pg.set_default_timeout(120000)
         pg.goto(f"http://localhost:{PORT}/aventura3d.html"); pg.wait_for_function("window.SA3D && SA3D.state==='title'", timeout=60000)
         check("No se escoge nivel: los mundos se pasan en orden", not pg.is_visible("#lvls"))
-        check("Hay ajustes de música y efectos", pg.locator("#sndrow input[type=range]").count() == 2)
-        pg.locator("#sndrow input").nth(0).fill("40")
+        pg.click("#optBtn"); pg.wait_for_selector("#opts:not([hidden])")
+        check("Opciones: 5 volúmenes (general, música, efectos, acciones, interfaz)", pg.locator("#sndrow input[type=range]").count() == 5)
+        pg.locator("#sndrow input").nth(1).fill("40"); pg.click("#optClose")
         check("El volumen de la música se guarda (compartido con el 2D)", pg.evaluate("JSON.parse(localStorage.getItem('sa_vol')).m") == 40)
-        pg.tap("text=FONCHIS")
+        pg.tap("text=FONCHIS"); pg.wait_for_function("SA3D.P.dance>0", timeout=20000)
         check("Al elegir el personaje hace su baile", pg.evaluate("SA3D.P.dance") > 0)
         pg.wait_for_timeout(600); pg.screenshot(path=os.path.join(OUT, "ctl_1_baile.png"))
-        c0 = pg.evaluate("SA3D.cloudX"); pg.wait_for_timeout(2500); c1 = pg.evaluate("SA3D.cloudX")
+        c0 = pg.evaluate("SA3D.cloudX"); c1 = c0
+        for _ in range(30):  # las nubes van en vaivén: cerca del extremo se mueven despacio
+            pg.wait_for_timeout(500); c1 = pg.evaluate("SA3D.cloudX")
+            if c0 is not None and abs(c1 - c0) > .05: break
         check("Las nubes se mueven", c0 is not None and abs(c1 - c0) > .05, f"{c0} -> {c1}")
         pg.tap("#play"); pg.wait_for_function("SA3D.state==='play'", timeout=60000)
         pg.evaluate("SA3D.hold=true;SA3D.P.inv=999")
