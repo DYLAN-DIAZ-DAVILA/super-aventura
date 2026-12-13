@@ -54,6 +54,15 @@ En el menú se puede cambiar a **Cámara libre** (cámara detrás del personaje)
 
 Pendiente: mundos 2 y 3.
 
+## Súper Bombas en sala: arreglos de congelamiento
+
+- En una batalla en sala, ENTER o P ya no pausan la partida: antes el creador la pausaba sin querer y todos los demás quedaban congelados sin aviso. Jugando solo, la pausa sigue igual y ahora dice cómo seguir.
+- Si el creador de la sala sale de la batalla (por ejemplo con ☰ Juegos), los invitados vuelven a la sala con un aviso. Antes se quedaban congelados en la última imagen.
+- Al terminar el campeonato en sala, ENTER del creador lleva a todos de vuelta a la sala para elegir y jugar otra.
+- Si el creador deja de responder, el invitado ve "Esperando al creador de la sala…" y a los 20 segundos vuelve a la sala.
+- El último movimiento enviado a la sala ya no se pierde por el límite de envíos.
+- Un error inesperado ya no detiene el juego para siempre: queda anotado en la consola y el juego sigue.
+
 ## Voz en sala
 
 La voz viaja por una llamada directa entre navegadores (WebRTC), con calidad alta y cancelación de eco. Si con algún jugador la llamada directa no se logra, se usa un respaldo por el servidor de la sala (16 kHz, filtrado y sin chasquidos).
@@ -73,4 +82,6 @@ python pruebas/prueba_mejoras_3d.py . <carpeta-para-capturas>   (castillo y cang
 python pruebas/prueba_nuevos_2d.py . <carpeta-para-capturas>   (2D: Cris y Don Díaz con la clave fonchis, cama, pistola y sus escenas)
 python pruebas/prueba_novedades_3d.py . <carpeta-para-capturas>   (selección en PC y celular, trajes, opciones y micrófono, Cris y Don Díaz)
 python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
+python pruebas/prueba_bombas_estres.py [cuadros]   (Súper Bombas 2D: bots en las 5 arenas y la aventura, sin errores ni fases trabadas)
+python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, sin internet; pausa, salida del creador, vuelta a la sala)
 ```
