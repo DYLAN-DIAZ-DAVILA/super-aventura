@@ -72,7 +72,8 @@ try:
             if E("SA3D.state") == "clear": break
         E("SA3D.K.r=false")
         check("Al pasar la bandera sale la escena del personaje, igual que en el 2D", cut and E("SA3D.cut().n") >= 1)
-        check("Después el personaje hace un baile de victoria", danced)
+        check("La celebración no se repite: después de la escena no vuelve a bailar", not danced and E("SA3D.winC") == 0, E("SA3D.winC"))
+        check("La escena sale una sola vez y el nivel termina una sola vez", E("SA3D.cutN") == 1 and E("SA3D.clrC") == 1, [E("SA3D.cutN"), E("SA3D.clrC")])
         check("Y sale la pantalla de nivel superado", E("SA3D.state") == "clear")
 
         # castillo 1-4
