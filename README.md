@@ -70,6 +70,7 @@ python pruebas/prueba_controles_3d.py . <carpeta-para-capturas>   (controles en 
 python pruebas/prueba_poderes_3d.py . <carpeta-para-capturas>   (proteína, moto, cojines)
 python pruebas/prueba_mascotas_3d.py . <carpeta-para-capturas>   (mascotas del 2D en el 3D)
 python pruebas/prueba_mejoras_3d.py . <carpeta-para-capturas>   (castillo y cangrejo rey, armadillo, iguana, empujón, escena del 2D, baile)
+python pruebas/prueba_nuevos_2d.py . <carpeta-para-capturas>   (2D: Cris y Don Díaz con la clave fonchis, cama, pistola y sus escenas)
 python pruebas/prueba_novedades_3d.py . <carpeta-para-capturas>   (selección en PC y celular, trajes, opciones y micrófono, Cris y Don Díaz)
 python pruebas/prueba_sala_3d.py . <carpeta-para-capturas>   (equipos, sala de 2 jugadores y micrófono; necesita internet)
 ```
