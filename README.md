@@ -70,7 +70,7 @@ Pendiente: mundos 2 y 3.
 - **Bailes:** el baile de un compañero se ve en el nivel; en la sala de espera del 2D se baila con la tecla E.
 - **LISTO y personaje en vivo:** la lista de jugadores muestra el personaje y la mascota que cada uno está eligiendo, si está bailando y si está LISTO (en el 3D, botón "✓ Estoy listo" del panel de la sala).
 - **TOP de la sala:** ordena a todos por puntaje, sin importar en qué mundo esté cada uno. Sale en el panel de la sala y en la esquina de la pantalla durante el juego.
-- Ya no aparece el letrero "¡Empujón!" cuando te tropiezas con otro jugador (2D y 3D); el empujón sigue funcionando.
+- En Plataformas ya no aparece letrero al tropezar con otro jugador: se quitó "¡Empujón!" (3D) y "¡EMPUJÓN!" / "¡BUM!" (2D). El empujón sigue funcionando.
 
 ## Súper Bombas: los 7 símbolos
 
@@ -84,7 +84,9 @@ Al romper un bloque solo pueden salir estos símbolos:
 | 🛹 Patín | Pateas las bombas |
 | 👟 Zapatos | Corres más rápido |
 | 💀 Calavera | Te pone lento, casi invisible y pones bombas al azar. Solo se quita pasando por encima de otro personaje (se la pasas a él). No sale en la aventura, porque ahí no hay a quién pasarla |
-| ⭐ Estrella | Un rato invencible |
+| ⭐ Estrella | Indestructible por 10 segundos |
+
+Los dibujos salen de `assets/iconos/` (recortados con fondo transparente de `iconos superbombasobjetos.jpg`).
 
 ## Voz en sala
 

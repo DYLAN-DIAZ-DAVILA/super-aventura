@@ -22,7 +22,7 @@ try:
           const dar=(t)=>{const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);B.g[ty][tx]=0;B.items[ty*15+tx]=t;G.steps(1)};
           for(const q of B.P.slice(1)){q.cpu=false;q.x=200;q.y=24}
           const m0=P.max;dar('B');out.bomba=P.max===m0+1;const r0=P.rng;dar('F');out.llama=P.rng===r0+1;const s0=P.sp;dar('S');out.zapato=P.sp>s0;
-          dar('G');out.guante=!!P.glove;dar('K');out.patin=!!P.kick;dar('I');out.estrella=P.inv>0;
+          dar('G');out.guante=!!P.glove;dar('K');out.patin=!!P.kick;dar('I');out.estrella10s=P.inv===600-1||P.inv===600;
           P.inv=0;dar('C');out.calavera=!!(P.curse&&P.curse.k==='calavera');
           const x0=P.x;window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}));G.steps(30);window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight'}));out.lento=(P.x-x0)<30*.6;
           let puso=0;for(let k=0;k<600&&P.curse;k++){P.act=0;B.bombs=[];G.steps(1);if(B.bombs.length)puso++;B.bombs=[]}out.bombasAzar=puso>0;
@@ -31,6 +31,7 @@ try:
         if OUT:
             pg.evaluate("""(()=>{const G=__game;G.bomb('bat');const B=G.B;B.ph='play';B.pause=true;const L='GBFKSCI';let k=0;for(let y=1;y<12;y++)for(let x=1;x<14;x++)if(B.g[y][x]===0&&k<7&&!(x<3&&y<3)){B.items[y*15+x]=L[k++]}for(let y=1;y<12;y++)for(let x=1;x<14;x++)if(B.g[y][x]===2)B.g[y][x]=0})()""")
             pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(OUT, "bombas_simbolos.png"))
+        check("se usan los dibujos de assets/iconos", pg.evaluate("[...document.scripts].some(x=>x.text.includes('BICO'))"))
         check("sin errores", not errs, errs[:3])
         br.close()
 finally: srv.terminate()
