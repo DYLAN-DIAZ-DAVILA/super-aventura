@@ -14,7 +14,7 @@ def check(name, cond, extra=""):
     print(("APROBADO " if cond else "REPROBADO") + " - " + name + (("  [" + str(extra) + "]") if extra != "" else ""))
     ok = ok and bool(cond)
 
-PJ = {5: "FONCHIS", 6: "WILLIAM", 7: "SUPER DAVID", 8: "YEFREED", 9: "CRIS", 10: "DON DÍAZ"}
+PJ = {0: "ADRIANA", 1: "ALEXANDER", 2: "HOLMAN", 3: "GENESIS", 5: "FONCHIS", 6: "WILLIAM", 7: "SUPER DAVID", 8: "YEFREED", 9: "CRIS", 10: "DON DÍAZ"}
 try:
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome", args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])

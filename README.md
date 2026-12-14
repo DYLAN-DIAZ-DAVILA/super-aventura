@@ -95,13 +95,23 @@ Los dibujos salen de `assets/iconos/` (recortados con fondo transparente de `ico
 
 ## Personajes de cuerpo completo (2D y 3D)
 
-Fonchis, William, Super David, Yefreed, Cris y Don Díaz ya no son un muñeco con la foto de la cara: se ven con el cuerpo completo de sus fotos (cara, ropa y proporciones originales, con fondo transparente).
+Adriana, Alexander, Holman, Genesis, Fonchis, William, Super David, Yefreed, Cris y Don Díaz ya no son un muñeco con la foto de la cara: se ven con el cuerpo completo de sus fotos (cara, ropa y proporciones originales, con fondo transparente), igual en el 2D, en el 3D y en Súper Bombas. En el 3D la foto es plana y mira siempre a la cámara; el mundo sí es 3D. Los huecos blancos encerrados (por ejemplo entre las piernas) se vuelven transparentes y el borde se suaviza para que no quede contorno blanco.
 
 - **Correr:** alterna los cuadros de carrera (4 cuadros si la hoja los trae, si no 2).
 - **Saltar:** 5 fases: reposo, preparación (rodillas dobladas), despegue, en el aire y aterrizaje. Se puede saltar mientras se avanza. Si un personaje no trae la foto de una fase, se usa la más parecida encogida o estirada.
 - **Otras poses:** sostener y lanzar bomba, patada (empujón), mareado, poder (proteína) y de espaldas (3D, cuando se aleja de la cámara).
 
-**Agregar o cambiar un personaje:** poner sus hojas (.jpg) en `assets/personajes/<nombre>/` y correr `python herramientas/cortar_sprites.py`. El programa entiende 3 tipos de hoja: poses (2 filas de 5), salto y carrera (con letreros) y acciones con bomba. Las poses quedan en `assets/personajes/<nombre>/sprites/`. Para que un personaje nuevo use su carpeta, se agrega su número y carpeta en `HSPC` (en `index.html` y en `aventura3d.html`).
+**Pendiente:** Dylan (sin hoja todavía). Mientras tanto sale como antes. En el menú del 3D cada tarjeta muestra al personaje de cuerpo completo.
+
+**Agregar o cambiar un personaje:** poner sus hojas (.jpg) en `assets/personajes/<nombre>/` y correr `python herramientas/cortar_sprites.py`. El programa entiende varios tipos de hoja: poses (2 filas de 5), salto y carrera con letreros, salto y carrera con el nombre arriba (Alexander, Genesis) y acciones con bomba. Las hojas pueden tener fondo blanco o negro (Holman). Las poses quedan en `assets/personajes/<nombre>/sprites/` en formato WebP (pesan 4 veces menos que PNG). La carpeta de cada personaje está en `HSPC` (en `index.html` y en `aventura3d.html`); el programa también escribe `assets/personajes/listos.json`, y el juego solo descarga los personajes de esa lista.
+
+## Súper Bombas 3D
+
+En el menú del 3D, botón **💣 Súper Bombas** → **Batalla contra 3 CPU** o **Aventura**. Las reglas son las mismas del 2D (los 7 símbolos, calavera, estrella, rondas y campeón): el 2D corre escondido por dentro y el 3D dibuja el tablero con bloques, bombas, llamas, símbolos y los personajes, con **cámara fija** que muestra todo el tablero.
+
+- PC: flechas o W A S D para moverte · **Espacio** poner bomba (con el guante: levantarla y lanzarla) · **X** detonar · **Enter** pausa o seguir.
+- Celular: palanca para moverte · botón verde bomba · botón rojo detonar.
+- Por ahora es contra la CPU (sin sala en línea).
 
 ## Voz en sala
 
@@ -129,4 +139,5 @@ python pruebas/prueba_aguila_3d.py   (águila del 3D: aviso, velocidad y descans
 python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, sin internet; pausa, salida del creador, vuelta a la sala)
 python pruebas/prueba_cuerpos_2d.py . <carpeta-para-capturas>   (2D: cuerpo completo, carrera y salto en 5 fases de los 6 personajes)
 python pruebas/prueba_cuerpos_3d.py . <carpeta-para-capturas>   (3D: lo mismo con la foto de cuerpo completo mirando a la cámara)
+python pruebas/prueba_bombas_3d.py . <carpeta-para-capturas>   (Súper Bombas 3D: tablero, bombas, llamas, símbolos, personajes y salir)
 ```
