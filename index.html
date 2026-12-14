@@ -997,7 +997,7 @@ function updateFx(){
  for(const b of bumps)b.t--;bumps=bumps.filter(b=>b.t>0)}
 function updateCam(){const maxC=L.w*T-VW,sx=p.x-camX;if(sx>VW*.45)camX=p.x-VW*.45;else if(sx<VW*.3)camX=p.x-VW*.3;camX=Math.max(0,Math.min(maxC,camX))}
 
-function step(){fr++;
+function step(){if(p&&state==='play'){if(!p.onG){p.jT=(p.jT||0)+1;p.wasA=1}else{if(p.wasA&&p.jT>6)p.landT=8;p.wasA=0;p.jT=0;if(p.landT>0)p.landT--}}fr++;
  if(pressed.m)toggleMute();
  salaTick();
  if(state==='kart'){if(pressed.rs&&K0&&K0.ph!=='set')kRace(K0.ti);else kStep();for(const k in pressed)delete pressed[k];return}
@@ -1286,7 +1286,7 @@ function baguette(x,y,f,step,sc=1){ctx.save();ctx.translate(x+6*sc,y-Math.abs(Ma
  R('#2a1608',4.6,1,1.2,1.5);R('#2a1608',7,1,1.2,1.5);ctx.strokeStyle='#2a1608';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(6,3,1.4,.2,Math.PI-.2);ctx.stroke();R('rgba(255,140,140,.6)',8.2,2.8,1.3,.8);ctx.restore()}
 function limb(px,py,ang,len,wid,col){ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.fillStyle=col;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-wid/2,-wid/2,wid,len+wid/2,wid/2);else ctx.rect(-wid/2,-wid/2,wid,len+wid/2);ctx.fill();ctx.restore();return[px-Math.sin(ang)*len,py+Math.cos(ang)*len]}
 function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
-function drawHeroFront(i,cx,fy,o){const L0=lookOf(i);LH=null;REMAP=null;HRM=OMAPS[L0.o]||null;try{drawHeroFront0(i,cx,fy,o)}finally{REMAP=null}if(L0.a&&LH)drawAcc(L0.a,LH,0)}
+function drawHeroFront(i,cx,fy,o){if(hsOk(i)){hsFront(i,cx,fy,o);return}const L0=lookOf(i);LH=null;REMAP=null;HRM=OMAPS[L0.o]||null;try{drawHeroFront0(i,cx,fy,o)}finally{REMAP=null}if(L0.a&&LH)drawAcc(L0.a,LH,0)}
 let HRM=null;function drawHeroFront0(i,cx,fy,o){const skin=i===6?'#c48a5e':i===8?'#bd8460':'#e6b08a',skinD=i===6?'#a06a44':i===8?'#9a6440':'#c58a66',legL=14.5,torH=14.5,tw=12+(i===2||i===4||i===5?1.6:0);let sway=0,thL=.14,thR=.14,legA=[0,0],bob=0,tilt=0;
  if(o.wave){const t=fr;if(i===0){sway=Math.sin(t*.12)*2.2;thL=2.6+.45*Math.sin(t*.25);thR=2.6-.45*Math.sin(t*.25);bob=Math.abs(Math.sin(t*.12))*1.2}
   else if(i===1){const st=Math.floor(t/12)%4;[thL,thR]=[[1.57,.2],[.2,1.57],[1.57,1.57],[.2,.2]][st];tilt=st%2?1.3:-1.3;bob=st===2?1.5:0}
@@ -1340,7 +1340,37 @@ function seg(x1,y1,x2,y2,w1,w2,c,cd,cl){const dx=x2-x1,dy=y2-y1,L2=Math.hypot(dx
  const g=ctx.createLinearGradient(0,-Math.max(w1,w2)/2,0,Math.max(w1,w2)/2);g.addColorStop(0,cl||c);g.addColorStop(.45,c);g.addColorStop(1,cd||c);ctx.fillStyle=g;
  ctx.beginPath();ctx.moveTo(0,-w1/2);ctx.lineTo(L2,-w2/2);ctx.arc(L2,0,w2/2,-Math.PI/2,Math.PI/2);ctx.lineTo(0,w1/2);ctx.arc(0,0,w1/2,Math.PI/2,Math.PI*1.5);ctx.fill();if(OUTL){ctx.globalCompositeOperation='destination-over';ctx.strokeStyle=OUTL;ctx.lineWidth=.9;ctx.stroke();ctx.globalCompositeOperation='source-over'}ctx.restore()}
 let OUTL=null;
-function drawHero(i,cx,fy,o){const L0=lookOf(i);LH=null;REMAP=OMAPS[L0.o]||null;try{drawHero0(i,cx,fy,o)}finally{REMAP=null}if(L0.a&&LH)drawAcc(L0.a,LH,o.dir)}
+/* ---------- personajes de cuerpo completo (sprites de assets/personajes/<nombre>/sprites) ---------- */
+const HSPC={5:'fonchis',6:'william',7:'superdavid',8:'yefreed',9:'cris',10:'don diaz'},HSP={};window.HSP=HSP;
+function hsLoad(i){if(i in HSP)return HSP[i];HSP[i]=null;if(HSPC[i]==null)return null;const d='assets/personajes/'+encodeURIComponent(HSPC[i])+'/sprites/';
+ try{fetch(d+'poses.json').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;const sp={m,im:{}};for(const k in m){const im=new Image();im.onload=()=>{sp.im[k]=im};im.src=d+k+'.png'}HSP[i]=sp}).catch(()=>{})}catch(_){}return null}
+function hsOk(i){const sp=hsLoad(i);return!!(sp&&sp.im.idle)}
+const HSALT={kick:['kick','throw'],dizzy:['dizzy','land','prep'],back:['back'],skate:['skate'],hold:['hold','pickup'],throw:['throw','windup'],aura:['aura','star'],prep:['prep','land','run2'],takeoff:['takeoff','run1'],air:['air','takeoff','run1'],land:['land','prep','run2'],runfast:['runfast','run4','run2']};
+function hsPose(i,want){const sp=HSP[i];for(const k of(HSALT[want]||[want]))if(sp.im[k])return k;return'idle'}
+function hsRun(i,ph){const sp=HSP[i],fr4=sp.im.run3&&sp.im.run4?['run1','run2','run3','run4']:['run1','run2'],n=fr4.length,k=Math.floor(((ph*2.2/(2*Math.PI))%1+1)%1*n)%n;return sp.im[fr4[k]]?fr4[k]:'idle'}
+/* dibuja la pose con los pies en (cx,fy), alta H, mirando a dir (1 derecha, -1 izquierda) */
+function hsDraw(i,pose,cx,fy,H,dir,sx,sy){const sp=HSP[i],im=sp.im[pose]||sp.im.idle,m=sp.m[pose]||sp.m.idle,k=H/220;ctx.save();ctx.translate(cx,fy);ctx.scale(dir*k*(sx||1),k*(sy||1));
+ const q=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,-m.ax,-m.ay,m.w,m.h);ctx.imageSmoothingQuality=q;ctx.restore();LH={x:cx-H*.2,y:fy-H,w:H*.4,h:H*.4,front:0}}
+/* elige la pose según lo que hace el personaje (correr, salto en 5 fases, lanzar, patear, mareado, poder...) */
+function hsPoseOf(i,o){if(o.ki)return'aura';if(o.dizzy)return'dizzy';if(o.toss)return'throw';if(o.lift)return'hold';if(o.shove)return'kick';
+ if(o.air){const ja=o.jt||0,vy=o.vy;if(vy!=null&&vy<0&&ja<5)return'prep';if(vy!=null&&vy<0&&ja<14)return'takeoff';return'air'}
+ if(o.land>0)return'land';if(o.crouch)return'crouch';if(o.walk)return o.fast&&HSP[i].im.runfast?'runfast':hsRun(i,o.ph||0);return'idle'}
+/* las 5 fases del salto: si el personaje no trae esa foto, se arma con la más parecida y se encoge o estira (rodillas) */
+function hsImg(i,pose){const im=HSP[i].im;if(im[pose])return[pose,1,1];
+ if(pose==='prep'||pose==='land'||pose==='crouch')return['idle',1.1,.8];if(pose==='takeoff')return[im.run1?'run1':'idle',.94,1.07];if(pose==='air')return[im.run2?'run2':'idle',1,1];return[hsPose(i,pose),1,1]}
+function hsHero(i,cx,fy,o){const H=o.big===false?36:45,[pose,sx0,sy0]=hsImg(i,hsPoseOf(i,o));let sy=sy0,sx=sx0;
+ if(o.ground&&!o.walk&&pose==='idle'&&!o.dance){sy=1+Math.sin(fr*.08)*.012}
+ if(o.dance){const b=Math.sin(o.dance*.32);sy=1+b*.05;sx=1-b*.04}
+ if(o.ground){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(cx,fy,H*.18,1.6,0,0,7);ctx.fill()}
+ if(o.fire&&!o.ki){ctx.save();ctx.globalAlpha=.35+Math.sin(fr*.3)*.1;ctx.fillStyle='#ff5a2a';ctx.beginPath();ctx.ellipse(cx,fy-H*.45,H*.3,H*.55,0,0,7);ctx.fill();ctx.restore()}
+ hsDraw(i,pose,cx,fy,H,o.dir||1,sx,sy)}
+function hsFront(i,cx,fy,o){const H=45;let pose='idle',sy=1,bob=0,dir=1;
+ if(o.toss)pose=hsPose(i,'throw');else if(o.lift)pose=hsPose(i,'hold');else if(o.back)pose=hsPose(i,'back');
+ if(o.walkF){bob=Math.abs(Math.sin((o.ph||0)*2.2))*2.2;dir=Math.sin((o.ph||0)*1.1)>0?1:-1}
+ if(o.wave){bob=Math.abs(Math.sin(fr*.15))*3;sy=1+Math.sin(fr*.3)*.02}
+ ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(cx,fy,H*.2,1.8,0,0,7);ctx.fill();
+ hsDraw(i,pose,cx,fy-bob,H,dir,1,sy)}
+function drawHero(i,cx,fy,o){if(hsOk(i)){hsHero(i,cx,fy,o);return}const L0=lookOf(i);LH=null;REMAP=OMAPS[L0.o]||null;try{drawHero0(i,cx,fy,o)}finally{REMAP=null}if(L0.a&&LH)drawAcc(L0.a,LH,o.dir)}
 function drawHero0(i,cx,fy,o){const big=o.big,cr=o.crouch,fire=o.fire,C=CH[i],dn=o.dance||0,ds=Math.sin(dn*.32),dsty=i===5?3:i===6?4:i%3;if(dn){fy-=Math.abs(Math.sin(dn*.16))*(i>=5?7:3)}
  const legL=cr?(big?6.5:5):(big?14:10.5),torH=(big?14.5:11.5)*(cr?.8:1),tw=(big?11:9.5)+(i===2||i===4||i===5?1.6:0),hipY=fy-legL-(cr?1:0),shY=hipY-torH;
  const sw=o.walk?Math.sin(o.ph*2.2)*.6:0,la=dn?ds*.7:o.air?-.75:cr?-1.1:i===6&&o.walk?(sw<0?sw*1.6:sw*.25):sw,lb=dn?-ds*.7:o.air?.45:cr?.9:i===6&&o.walk?.62+Math.sin(o.ph*2.2)*.05:-sw;
@@ -1456,7 +1486,7 @@ function vsPost(fx,fy,sq,fl,big){if(!sq&&!fl)return;ctx.restore();const hy=sq?fy
 function drawPlayer(){if(state==='flag'&&flagPh===1&&L.castle&&p.x>L.castle*T+30)return;
  if(p.inv&&(fr>>2)%2)return;const big=p.size>0,walk=p.onG&&Math.abs(p.vx)>.2,air=!p.onG&&(state==='play'||state==='dying');
  const fxp=Math.round(p.x-camX)+6,fyp=Math.round(p.y)+p.h;vsPre(fxp,fyp,p.squash>0,p.flipT>0,p.y);
- if(p.ki>0)kiAura(fxp,fyp,p.h+(p.size>0?20:16),false);if(p.bedX!=null){drawBed(Math.round(p.bedX-camX),12*T,52);if(!(sel===9&&p.sleep>0))drawBlanket(Math.round(p.bedX-camX)+30,Math.round(p.bedX-camX)+50,12*T-20)}if(sel===9&&p.sleep>0)drawLying(9,Math.round(p.bedX-camX)+47,12*T-20,false);else drawHero(sel,Math.round(p.x-camX)+6,Math.round(p.y)+p.h,{gun:sel===10&&p.gunT>0,ki:p.ki>0,big,fire:p.size===2&&!(p.ki>0),ph:p.anim,walk,air,crouch:p.crouch,dir:p.dance?(Math.floor(p.dance/(sel===6?6:22))%2?1:-1):p.face,mouth:p.mouth>0||state==='dying'||(p.dance>0&&Math.sin(p.dance*.32)>.3),ground:p.onG,bob:walk&&Math.sin(p.anim*4.4)>0?-.6:0,dance:p.dance,shove:p.shove>0});if(p.ki>0)kiAura(fxp,fyp,p.h+(p.size>0?20:16),true);vsPost(fxp,fyp,p.squash>0,p.flipT>0,p.size>0)}
+ if(p.ki>0)kiAura(fxp,fyp,p.h+(p.size>0?20:16),false);if(p.bedX!=null){drawBed(Math.round(p.bedX-camX),12*T,52);if(!(sel===9&&p.sleep>0))drawBlanket(Math.round(p.bedX-camX)+30,Math.round(p.bedX-camX)+50,12*T-20)}if(sel===9&&p.sleep>0)drawLying(9,Math.round(p.bedX-camX)+47,12*T-20,false);else drawHero(sel,Math.round(p.x-camX)+6,Math.round(p.y)+p.h,{gun:sel===10&&p.gunT>0,ki:p.ki>0,big,fire:p.size===2&&!(p.ki>0),ph:p.anim,walk,air,crouch:p.crouch,dir:p.dance?(Math.floor(p.dance/(sel===6?6:22))%2?1:-1):p.face,mouth:p.mouth>0||state==='dying'||(p.dance>0&&Math.sin(p.dance*.32)>.3),ground:p.onG,bob:walk&&Math.sin(p.anim*4.4)>0?-.6:0,dance:p.dance,shove:p.shove>0,vy:p.vy,jt:p.jT,land:p.landT,dizzy:p.stun>0,fast:Math.abs(p.vx)>2.6});if(p.ki>0)kiAura(fxp,fyp,p.h+(p.size>0?20:16),true);vsPost(fxp,fyp,p.squash>0,p.flipT>0,p.size>0)}
 function eagle(x,y,f,flap,step,sc=1){ctx.save();ctx.translate(x+6*sc,y);ctx.scale(f*sc,sc);
  const w=flap?Math.sin(fr*.5)*5:0;
  if(!flap){const s=Math.floor(step)%2;R('#f2b705',-2,9,1.5,3+s);R('#f2b705',1,9,1.5,4-s)}

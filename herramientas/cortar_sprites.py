@@ -1,0 +1,260 @@
+"""Recorta las poses de las hojas de personajes (assets/personajes/<nombre>/*.jpg) con fondo transparente.
+
+Cada hoja trae al personaje en varias poses sobre fondo blanco. Este script:
+- quita el fondo (blanco, líneas de movimiento grises y sombras),
+- separa cada pose y la guarda en assets/personajes/<nombre>/sprites/<pose>.png,
+- deja todas las poses de un personaje a la misma escala y con los pies en la misma línea,
+- escribe sprites/poses.json con el tamaño y el punto de apoyo (centro de la cabeza, línea de los pies).
+
+Hojas que entiende:
+  "hoja de poses" (2 filas x 5): quieto, correr 1, correr 2, sostener bomba, lanzar /
+                                  patada, mareado, patineta, de espaldas, poder
+  "hoja de salto y carrera" (con letreros): reposo, preparar, despegue, en el aire, aterrizaje /
+                                  correr 1-4, carrera rápida
+Uso: python herramientas/cortar_sprites.py
+"""
+import json, pathlib
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent / "assets" / "personajes"
+ALTO_QUIETO = 220  # alto en píxeles de la pose "quieto" en el sprite final
+
+# "filas" = franja (y0, y1) donde cae el CENTRO de cada figura; la figura se recorta completa aunque se salga de la franja
+HOJA_POSES = {"filas": [(0, 388), (388, 792)], "poses": [["idle", "run1", "run2", "hold", "throw"], ["kick", "dizzy", "skate", "back", "aura"]]}
+HOJA_SALTO = {"filas": [(0, 480), (480, 950)], "poses": [["idle", "prep", "takeoff", "air", "land"], ["run1", "run2", "run3", "run4", "runfast"]],
+              "letreros": [(0, 64), (455, 505), (505, 570), (945, 1000)]}
+# hoja de acciones con bomba (Recoger, Coger, Preparar lanzar, Lanzar / Recolectar estrella, Modo estrella, Escudo, Disparar, Súper poder)
+HOJA_BOMBAS = {"filas": [(0, 372), (372, 700)], "ref": "pickup",
+               "cols": [[0, 280, 580, 870, 1260], [0, 300, 590, 900, 1200, 1536]], "letreros": [(350, 395), (690, 745)],
+               "poses": [["pickup", "hold", "windup", "throw"], ["starget", "star", "shield", "shoot", "aura"]]}
+
+
+def tipo_hoja(rgb):
+    """La hoja de salto tiene 5 letreros negros (Reposo, Preparar salto...) en la franja y=466..494."""
+    banda = rgb[466:494, :, :].max(axis=2) < 70
+    zonas = [(95, 220), (380, 540), (705, 830), (1000, 1120), (1295, 1420)]
+    if all(banda[:, a:b].mean() > 0.45 for a, b in zonas):
+        return HOJA_SALTO
+    # la hoja de bombas tiene el letrero "Lanzar Bomba" en y=360..388, x=1150..1290
+    if (rgb[360:388, 1150:1290, :].max(axis=2) < 70).mean() > 0.45:
+        return HOJA_BOMBAS
+    return HOJA_POSES
+
+
+def mascara_fondo(rgb):
+    mn, mx = rgb.min(axis=2), rgb.max(axis=2)
+    claro = (mn > 160) & ((mx - mn) < 42)
+    # fondo = lo claro conectado con el borde de la hoja
+    lab, _ = ndimage.label(claro)
+    borde = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    fondo = np.isin(lab, list(borde))
+    return fondo
+
+
+def es_letrero(rgb, lab, i, sl):
+    """Los letreros (Reposo, CORRER, Lanzar Bomba...) son pastillas negras anchas y bajas con letras blancas."""
+    ys, xs = sl
+    h, w = ys.stop - ys.start, xs.stop - xs.start
+    if h > 70 or w < 1.8 * h:
+        return False
+    sub = rgb[sl][lab[sl] == i]
+    return (sub.max(axis=1) < 70).mean() > 0.6
+
+
+def quitar_letreros(rgb, figura, franjas):
+    """Borra las pastillas negras de los letreros (Reposo, CORRER, SALTO / BRINCAR...).
+    Solo se buscan en las franjas de la hoja donde van los letreros, para no tocar pelo, sombreros ni ropa negra."""
+    for (y0, y1) in franjas:
+        oscuro = rgb[y0:y1].max(axis=2) < 70
+        lleno = ndimage.binary_fill_holes(ndimage.binary_closing(oscuro, iterations=2))
+        lab, n = ndimage.label(lleno)
+        for i, (ys, xs) in enumerate(ndimage.find_objects(lab)):
+            h, w = ys.stop - ys.start, xs.stop - xs.start
+            if h >= 18 and w >= 1.8 * h and (lab[ys, xs] == i + 1).mean() > 0.75:
+                figura[y0 + max(0, ys.start - 3):y0 + ys.stop + 3, max(0, xs.start - 3):xs.stop + 3] = False
+    return figura
+
+
+CORTES_HECHOS = []
+
+
+def color_aura(rgb):
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    amarillo = (r > 200) & (g > 150) & (b < 200) & (r - b > 40)
+    celeste = (b > 180) & (b - r > 25)
+    morado = (r > 120) & (b > 150) & (g < 120)
+    return amarillo | celeste | morado
+
+
+def separar_filas(figura, cortes, rgb):
+    global QUITADO
+    QUITADO = np.zeros_like(figura)
+    """Si una figura de una fila toca la de la fila de abajo (p. ej. el aura), se separan por la línea más delgada."""
+    hubo_color = {}
+    for _ in range(4):
+        lab, _n = ndimage.label(figura)
+        hubo = False
+        for i, (ys, xs) in enumerate(ndimage.find_objects(lab)):
+            for c in cortes:
+                if ys.start < c - 20 and ys.stop > c + 20:
+                    m = lab[ys, xs] == i + 1
+                    if m.sum() < 2000:
+                        continue
+                    a, b = max(ys.start, c - 60), min(ys.stop, c + 60)
+                    # primero se quita el brillo del aura en la zona de contacto (así no se corta un zapato)
+                    zona = (lab[a:b, xs] == i + 1) & color_aura(rgb[a:b, xs])
+                    if zona.any() and not hubo_color.get((i, c)):
+                        q = ndimage.binary_dilation(zona, iterations=1) & (lab[a:b, xs] == i + 1)
+                        QUITADO[a:b, xs] |= q
+                        figura[a:b, xs][q] = False
+                        hubo_color[(i, c)] = True
+                        hubo = True
+                        continue
+                    perfil = m[a - ys.start:b - ys.start].sum(axis=1)
+                    y = a + int(np.argmin(perfil))
+                    QUITADO[y - 1:y + 2, xs] |= lab[y - 1:y + 2, xs] == i + 1
+                    figura[y - 1:y + 2, xs][lab[y - 1:y + 2, xs] == i + 1] = False
+                    CORTES_HECHOS.append(y)
+                    hubo = True
+        if not hubo:
+            break
+    return figura
+
+
+def cortar_hoja(ruta):
+    im = Image.open(ruta).convert("RGB")
+    rgb = np.asarray(im).astype(np.int16)
+    hoja = tipo_hoja(rgb)
+    fondo = mascara_fondo(rgb)
+    figura = ndimage.binary_opening(~fondo, iterations=1)
+    figura = quitar_letreros(rgb, figura, hoja.get("letreros", []))
+    H, W = figura.shape
+    CORTES_HECHOS.clear()
+    figura = separar_filas(figura, [y1 for (_y0, y1) in hoja["filas"][:-1]], rgb)
+    lab, n = ndimage.label(figura)
+    areas = ndimage.sum(figura, lab, np.arange(1, n + 1))
+    objs = ndimage.find_objects(lab)
+    salida = {}
+    for fila, ((y0, y1), nombres) in enumerate(zip(hoja["filas"], hoja["poses"])):
+        cols = hoja.get("cols", [[round(W * k / 5) for k in range(6)]] * 2)[fila]
+        celdas = {k: [] for k in range(len(nombres))}
+        for i, (a, sl) in enumerate(zip(areas, objs)):
+            if a < 350:
+                continue
+            ys, xs = sl
+            cy, cx = (ys.start + ys.stop) / 2, (xs.start + xs.stop) / 2
+            if not (y0 <= cy < y1):
+                continue
+            h, w = ys.stop - ys.start, xs.stop - xs.start
+            sub = rgb[sl][lab[sl] == i + 1]
+            mn, mx = sub.min(axis=1), sub.max(axis=1)
+            gris = ((mx - mn) < 30).mean() > 0.85 and sub.mean() > 120
+            if gris and (h < 28 or w < 28) and a < 6000:  # rayas de movimiento y polvo
+                continue
+            if es_letrero(rgb, lab, i + 1, sl):
+                continue
+            k = int(np.searchsorted(cols, cx, side="right")) - 1
+            if 0 <= k < len(nombres):  # lo que cae fuera de las columnas (la bomba volando) no es una pose
+                celdas[k].append(i + 1)
+        for k, nombre in enumerate(nombres):
+            ids = celdas[k]
+            if not ids:
+                continue
+            # cuerpo principal = el componente más grande; su cuarto superior es la cabeza
+            mayor = max(ids, key=lambda j: areas[j - 1])
+            my, mxs = objs[mayor - 1]
+
+            def sirve(j):
+                if j == mayor:
+                    return True
+                ys, xs = objs[j - 1]
+                if ys.start > my.stop - 12:  # sombras y polvo debajo de los pies
+                    return False
+                if areas[j - 1] < 3000 and any(abs((ys.start + ys.stop) / 2 - c) < 25 for c in CORTES_HECHOS):
+                    return False  # pedacito de la figura vecina que quedó al separar las filas
+                if areas[j - 1] < 3000 and ys.stop < my.start + 25 and rgb[ys, xs][lab[ys, xs] == j].mean() < 90:
+                    return False  # trozo oscuro suelto encima de la cabeza (pie de la pose de arriba)
+                if ys.stop - ys.start < 15 and ys.start > my.start + (my.stop - my.start) * 0.85:
+                    return False  # raya plana junto a los pies
+                if nombre == "throw":  # la bomba lanzada va aparte en el juego
+                    return xs.start < mxs.stop and xs.stop > mxs.start and ys.start < my.stop and ys.stop > my.start
+                return True
+
+            ids = [j for j in ids if sirve(j)]
+            m = np.isin(lab, ids)
+            if fila > 0 and QUITADO.any():  # lo que se le quitó al separar las filas vuelve a la figura de abajo (aura completa)
+                cerca = ndimage.binary_dilation(m, iterations=40)
+                cerca[:y0 - 80] = False
+                m |= QUITADO & cerca
+                lab_m, _ = ndimage.label(m)
+                m = np.isin(lab_m, np.unique(lab_m[lab == mayor]))
+                m |= np.isin(lab, ids)
+            ys, xs = np.where(m)
+            top, bot, left, right = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+            yb, xb = np.where(lab == mayor)
+            cab = xb[yb < yb.min() + (yb.max() - yb.min()) * 0.25]
+            salida[nombre] = {"m": m[top:bot, left:right], "box": (top, bot, left, right),
+                              "cabeza_x": float(cab.mean()), "pies": int(yb.max()), "fila": (y0, y1),
+                              "toca_borde": bool(top == 0 or left == 0 or bot == H or right == W)}
+    # línea de los pies por fila = mediana de las poses de esa fila (las poses en el aire no la mueven)
+    for (y0, y1) in hoja["filas"]:
+        poses = [p for p in salida.values() if p["fila"] == (y0, y1)]
+        base = float(np.median([p["pies"] for p in poses])) if poses else y1
+        for p in poses:
+            p["base"] = base
+    return im, salida, hoja.get("ref", "idle")
+
+
+def guardar(nombre_pj, hojas):
+    out = RAIZ / nombre_pj / "sprites"
+    out.mkdir(exist_ok=True)
+    for viejo in out.glob("*.png"):  # se rehace todo para que no queden poses de una corrida anterior
+        viejo.unlink()
+    manifiesto = {}
+    for im, poses, ref in hojas:
+        if ref not in poses:
+            continue
+        b = poses[ref]["box"]
+        escala = ALTO_QUIETO / (b[1] - b[0])
+        rgba = im.convert("RGBA")
+        for pose, p in poses.items():
+            if pose in manifiesto:  # la primera hoja manda
+                continue
+            y0, y1, x0, x1 = p["box"]
+            pieza = rgba.crop((x0, y0, x1, y1))
+            m = p["m"].copy()
+            m[max(0, int(p["base"] + 6 - y0)):] = False  # nada por debajo de la línea de los pies (sombras, trozos de la fila de abajo)
+            if pose == "throw":  # restos del aura de la pose de abajo junto a los pies
+                c = np.asarray(pieza.convert("RGB")).astype(np.int16)
+                r, g, b = c[..., 0], c[..., 1], c[..., 2]
+                aura = ((b > 190) & (r < 230) & (b - r > 25)) | ((r > 200) & (g > 170) & (b < 215) & (r - b > 30))
+                zona = np.zeros_like(m)
+                zona[int(m.shape[0] * 0.75):] = True
+                m &= ~(ndimage.binary_dilation(aura, iterations=1) & zona)
+                lab2, n2 = ndimage.label(m & zona)
+                if n2:
+                    tam = ndimage.sum(m & zona, lab2, np.arange(1, n2 + 1))
+                    m &= ~np.isin(lab2, [i + 1 for i, t in enumerate(tam) if t < 300])
+            alfa = Image.fromarray((m * 255).astype(np.uint8))
+            alfa = alfa.filter(__import__("PIL.ImageFilter", fromlist=["x"]).GaussianBlur(0.7))
+            pieza.putalpha(alfa)
+            w, h = max(1, round((x1 - x0) * escala)), max(1, round((y1 - y0) * escala))
+            pieza = pieza.resize((w, h), Image.LANCZOS)
+            pieza.save(out / f"{pose}.png", optimize=True)
+            manifiesto[pose] = {"w": w, "h": h, "ax": round((p["cabeza_x"] - x0) * escala, 1), "ay": round((p["base"] - y0) * escala, 1)}
+    (out / "poses.json").write_text(json.dumps(manifiesto, indent=1), encoding="utf-8")
+    return manifiesto
+
+
+if __name__ == "__main__":
+    for carpeta in sorted(p for p in RAIZ.iterdir() if p.is_dir()):
+        fotos = sorted(f for ext in ("*.jpg", "*.jpeg", "*.png") for f in carpeta.glob(ext))
+        if not fotos:
+            print(carpeta.name, "(sin foto todavía)")
+            continue
+        hojas = [cortar_hoja(f) for f in fotos]
+        hojas.sort(key=lambda h: 0 if "prep" in h[1] else 2 if h[2] != "idle" else 1)  # la hoja de salto y carrera manda en correr y quieto
+        m = guardar(carpeta.name, hojas)
+        print(carpeta.name, sorted(m))

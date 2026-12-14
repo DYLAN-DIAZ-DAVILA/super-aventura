@@ -93,6 +93,16 @@ Al romper un bloque solo pueden salir estos símbolos:
 
 Los dibujos salen de `assets/iconos/` (recortados con fondo transparente de `iconos superbombasobjetos.jpg`).
 
+## Personajes de cuerpo completo (2D y 3D)
+
+Fonchis, William, Super David, Yefreed, Cris y Don Díaz ya no son un muñeco con la foto de la cara: se ven con el cuerpo completo de sus fotos (cara, ropa y proporciones originales, con fondo transparente).
+
+- **Correr:** alterna los cuadros de carrera (4 cuadros si la hoja los trae, si no 2).
+- **Saltar:** 5 fases: reposo, preparación (rodillas dobladas), despegue, en el aire y aterrizaje. Se puede saltar mientras se avanza. Si un personaje no trae la foto de una fase, se usa la más parecida encogida o estirada.
+- **Otras poses:** sostener y lanzar bomba, patada (empujón), mareado, poder (proteína) y de espaldas (3D, cuando se aleja de la cámara).
+
+**Agregar o cambiar un personaje:** poner sus hojas (.jpg) en `assets/personajes/<nombre>/` y correr `python herramientas/cortar_sprites.py`. El programa entiende 3 tipos de hoja: poses (2 filas de 5), salto y carrera (con letreros) y acciones con bomba. Las poses quedan en `assets/personajes/<nombre>/sprites/`. Para que un personaje nuevo use su carpeta, se agrega su número y carpeta en `HSPC` (en `index.html` y en `aventura3d.html`).
+
 ## Voz en sala
 
 La voz viaja por una llamada directa entre navegadores (WebRTC), con calidad alta y cancelación de eco. Si con algún jugador la llamada directa no se logra, se usa un respaldo por el servidor de la sala (16 kHz, filtrado y sin chasquidos).
@@ -117,4 +127,6 @@ python pruebas/prueba_bombas_objetos.py [capturas]   (Súper Bombas 2D: solo los
 python pruebas/prueba_sala_interacciones.py [capturas]   (sala 2D y 3D sin internet: chat, mascotas, bailes, LISTO, TOP, perrita de Cris)
 python pruebas/prueba_aguila_3d.py   (águila del 3D: aviso, velocidad y descanso)
 python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, sin internet; pausa, salida del creador, vuelta a la sala)
+python pruebas/prueba_cuerpos_2d.py . <carpeta-para-capturas>   (2D: cuerpo completo, carrera y salto en 5 fases de los 6 personajes)
+python pruebas/prueba_cuerpos_3d.py . <carpeta-para-capturas>   (3D: lo mismo con la foto de cuerpo completo mirando a la cámara)
 ```
