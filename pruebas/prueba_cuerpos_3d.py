@@ -30,7 +30,7 @@ try:
         primero = True
         for i, nom in PJ.items():
             if primero:
-                pg.click(f"text={nom}"); pg.click("#play"); primero = False
+                pg.click(f"text={nom}"); pg.click("#play"); pg.click("#modePlat"); primero = False
             else:
                 E(f"SA3D.setHero({i})")
                 E("SA3D.hold=true;SA3D.startLevel(0)")

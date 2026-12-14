@@ -143,6 +143,7 @@ a.back{color:#9fe8ff;font-size:13px}
 .ch.team{background:linear-gradient(160deg,rgba(255,210,63,.22),rgba(255,255,255,.05));border:2px dashed rgba(255,210,63,.6)}
 .ch.team .lockic{font-size:34px;line-height:66px;height:66px;display:block}
 .ch.team .tk{display:block;font-size:10px;color:#9fe8ff;margin-top:2px}
+#modeMenu{background:rgba(5,10,30,.55);z-index:20}.btn.mode{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:190px;padding:16px 18px;font-size:20px}.btn.mode span{font-size:42px;line-height:1}.btn.mode small{font-size:12px;font-weight:600;opacity:.85}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
@@ -180,7 +181,6 @@ a.back{color:#9fe8ff;font-size:13px}
  <div id="tcard" hidden><div class="tk">PERSONAJE</div><div class="tn big" id="tName"></div><div class="tt" id="tTraje"></div><ul id="tHab"></ul><div class="st" id="tStats"></div></div>
  <div class="tbar" id="tbar">
   <button class="btn" id="play">¡JUGAR!</button>
-  <button class="btn sec" id="bmBtn">💣 Súper Bombas</button>
   <button class="btn sec" id="optBtn">⚙️ Opciones</button>
   <button class="btn sec" id="salaBtn">👥 Sala</button><span class="small" id="salaMini"></span>
   <a class="back" href="index.html?2d">← 2D</a>
@@ -238,6 +238,9 @@ a.back{color:#9fe8ff;font-size:13px}
  <button class="tb" id="bD" aria-label="Bailar">💃</button>
  <div id="dpad"><span data-k="l" aria-label="Izquierda">◀</span><span data-k="b" aria-label="Agacharse">▼</span><span data-k="r" aria-label="Derecha">▶</span></div>
 </div>
+<div id="modeMenu" class="ov" hidden><div class="panel" style="max-width:520px;text-align:center"><h2 class="big" style="margin:0 0 4px">¿QUÉ QUIERES JUGAR?</h2><p class="small" style="margin:0 0 14px">Elige el juego con tu personaje.</p>
+ <div class="row modes" style="justify-content:center;gap:14px;flex-wrap:wrap"><button class="btn mode" id="modePlat"><span>🏃</span>Plataformas<small>Corre, salta y llega a la meta</small></button><button class="btn mode" id="modeBomb"><span>💣</span>Súper Bombas<small>Batalla o aventura en un tablero 3D</small></button></div>
+ <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sec" id="modeClose">Volver</button></div></div></div>
 <div id="bmMenu" class="ov" hidden><div class="panel" style="max-width:420px;text-align:center"><h2 class="big" style="margin:0 0 6px">💣 SÚPER BOMBAS 3D</h2><p class="small" style="margin:0 0 12px">Mismas reglas del 2D, con tablero en 3D y cámara fija.</p>
  <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn" id="bmBat">⚔️ Batalla contra 3 CPU</button><button class="btn sec" id="bmAdv">🗺️ Aventura</button></div>
  <p class="small" style="margin:12px 0 0">PC: flechas o W A S D para moverte · <b>Espacio</b> poner bomba (con el guante, levantarla y lanzarla) · <b>X</b> detonar · <b>Enter</b> pausa / seguir.<br>Celular: palanca para moverte · botón verde bomba · botón rojo detonar.</p>
@@ -1604,7 +1607,10 @@ function tryUnlock(){const v=$('ukey').value.trim().toLowerCase(),gk=KEYS[String
  const nuevos=gk.filter(i=>!UNL.has(i));gk.forEach(i=>UNL.add(i));saveUnl();SFX.oneup();um.style.color='#7ee07c';um.textContent=nuevos.length?'¡Desbloqueaste: '+nuevos.map(i=>CH[i].nom).join(', ')+'!':'Esos personajes ya estaban desbloqueados.';
  if(pick<0||!UNL.has(pick)){pick=nuevos[0]??gk[0];setHero(pick);spawn()}$('ukey').value='';renderChars()}
 $('ubtn').onclick=()=>{audioInit();tryUnlock()};$('ukey').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock()});
-$('play').onclick=()=>{if(pick<0)return;audioInit();lives=3;nCoins=0;score=0;P.size=0;sizeHero();pickLv=0;startLevel(0)};
+function playPlat(){if(pick<0)return;audioInit();$('modeMenu').hidden=true;lives=3;nCoins=0;score=0;P.size=0;sizeHero();pickLv=0;startLevel(0)}
+/* ¡JUGAR! pregunta primero qué jugar: plataformas o Súper Bombas */
+$('play').onclick=()=>{if(pick<0)return;audioInit();$('modeMenu').hidden=false};
+$('modePlat').onclick=playPlat;$('modeBomb').onclick=()=>{$('modeMenu').hidden=true;bmOpen()};$('modeClose').onclick=()=>{$('modeMenu').hidden=true};
 const HELP_PC=SIDE?'PC: <b>A / D</b> o flechas para moverte · <b>Espacio</b> o <b>W</b> saltar (mantén para saltar más alto) · <b>X</b> lanzar · <b>Shift</b> correr · <b>P</b> pausa · <b>M</b> música. También funciona con mando.':'PC: <b>W A S D</b> o flechas para moverte · <b>Espacio</b> saltar (mantén para saltar más alto) · <b>X</b> lanzar · <b>Shift</b> correr · <b>Q / E</b> o arrastra con el mouse para girar la cámara · <b>P</b> pausa · <b>M</b> música. También funciona con mando.';
 const HELP_TOUCH=SIDE?'Celular: palanca a la izquierda para moverte · botón verde <b>saltar</b> · botón rojo <b>lanzar</b>.':'Celular: arrastra en la mitad izquierda para moverte · botón verde <b>saltar</b> · botón rojo <b>lanzar</b> · desliza el dedo en la mitad derecha para girar la cámara.';
 $('help').innerHTML=(MOBILE?HELP_TOUCH:HELP_PC)+'<br>Secreto: en algunos tubos, párate encima y presiona <b>abajo</b>.';$('pHelp').innerHTML=MOBILE?HELP_TOUCH:HELP_PC;
@@ -1924,7 +1930,7 @@ function bmHud(B){const tt=Math.max(0,Math.ceil((B.time||0)/60));$('bmTime').tex
  else if(B.ph==='over'){m='FIN DEL JUEGO';sub='Puntos '+B.score;go=!B.pt}
  else if(B.pause){m='PAUSA';sub='Enter para seguir';go=true}
  const mk=m+sub+go;if(mk!==BM.msgK){BM.msgK=mk;$('bmMsg').hidden=!m;$('bmMsg').innerHTML=m+(sub?'<small>'+sub+'</small>':'');$('bmGo').hidden=!go}}
-$('bmBtn').onclick=bmOpen;$('bmClose').onclick=()=>{$('bmMenu').hidden=true};$('bmBat').onclick=()=>bmStart('bat');$('bmAdv').onclick=()=>bmStart('adv');
+0;$('bmClose').onclick=()=>{$('bmMenu').hidden=true};$('bmBat').onclick=()=>bmStart('bat');$('bmAdv').onclick=()=>bmStart('adv');
 $('bmExit').onclick=bmStop;$('bmGo').onclick=()=>{bmSendKey('Enter',true);setTimeout(()=>bmSendKey('Enter',false),80)};
 window.SA3D={bm:BM,bmStart:m=>bmStart(m),bmStop:()=>bmStop(),setHero:i=>setHero(i),hawkTest(){HAWKT=0},get gclk(){return GCLK},get hawkT(){return HAWKT},get winC(){return WINC},get clrC(){return CLRC},get cutN(){return CUTN},testRooms(){RMTEST=true;RM=bcRooms()},set score(v){score=v},join:c=>joinRoom(c),get chat(){return CHAT},chatSend:t=>chatSend(t),topRows:()=>topRows(),get GH(){return GH},get ready(){return READY},get sleep(){return{sleep:P.sleep,lie:P.lie,bed:!!P.bed,z:ZZ.length,phase:P.phase,car:!!P.car,seat:!!P.seat,gun:!!(P.hero&&P.hero.userData.gun&&P.hero.userData.gun.visible)}},TRAJES,trajeOf,setTraje:v=>{TJ[P.ci]=v;saveTJ();setHero(P.ci);P.swap=.7},TV,TINTRO,VOL,MIC,get muted(){return muted},get song(){return musSong===SONG.title?'title':musSong===SONG.boss?'boss':musSong?'nivel':''},cut:()=>({on:CUTON,n:CUTN}),ambDbg:()=>({ac:!!AC,muted,st:state,lv:!!LV,t:AMBT}),BARS:()=>BARS,BUMPX,amb:()=>AMBN,startWin,levels:()=>LEVELS.length,headKey:()=>[...HEADC.keys()].some(k=>k.endsWith('|g')),PEAG,ambient:()=>({rays:RAYS.visible,leaves:LEAVES.visible,n:LEAF_N}),kiMusic:()=>musKi,eaglePet:()=>PEAG.visible,critters:()=>CRIT.length+(FLY?FLY.geometry.attributes.position.count:0),petStep:(n,d=1/60)=>{for(let i=0;i<n;i++){update(d);updPet(d)}},pet:()=>({x:PET.x,y:PET.y,z:PET.z,vis:PET.m.visible,ci:PET.ci,f:PET.f,fl:PET.fl}),petCanvas:PETC,step:(n,d=1/60)=>{for(let i=0;i<n;i++)update(d)},P,get state(){return state},get LV(){return LV},enemies:()=>enemies,coins:()=>coins,items:()=>items,movers:()=>MOVERS,K,KP,startLevel,setHero,UNL,CAM,camera,LOOK,lookOf,OUTF,ACCS,setLook:(o,a)=>{LOOK[P.ci]={o,a};saveLook();setHero(P.ci)},head:()=>{const u=P.hero.userData;faceBB();return{dir:u.dir,acc:u.acc,w:u.faceM.map.image.width,h:u.faceM.map.image.height,torso:'#'+u.body.children.find(m=>m.geometry&&m.geometry.type==='CapsuleGeometry'&&m.position.y===.86).material.color.getHexString()}},renderLook,TOUCH,VOL,get inBonus(){return inBonus},startKi,startMoto,shots:()=>shots,get cloudX(){return cloudM?cloudM.position.x:null},get room(){return room},joinRoom,ghosts:()=>GH,VOX,curLevel};
 setupPost();renderQ();

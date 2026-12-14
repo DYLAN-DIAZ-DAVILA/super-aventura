@@ -79,7 +79,7 @@ try:
         check("3D: TOP global ordena por puntaje", esperar(B, "(r=>r.length===2&&r[0].sc===777)(SA3D.topRows())"))
         foto(B, "sala3d_panel.png")
         A.click("#salaClose"); B.click("#salaClose")
-        A.click("#play"); B.click("#play")
+        A.click("#play"); A.click("#modePlat"); B.click("#play"); B.click("#modePlat")
         check("3D: cada uno ve al compañero en el nivel", esperar(A, "SA3D.GH.size===1", 60) and esperar(B, "SA3D.GH.size===1", 60))
         check("3D: B ve la perrita negra de Cris junto a A", esperar(B, "[...SA3D.GH.values()][0].pet&&[...SA3D.GH.values()][0].pet.c===9&&[...SA3D.GH.values()][0].pet.m.visible", 30))
         check("3D: A ve el shih tzu de David junto a B", esperar(A, "[...SA3D.GH.values()][0].pet&&[...SA3D.GH.values()][0].pet.c===7", 30))

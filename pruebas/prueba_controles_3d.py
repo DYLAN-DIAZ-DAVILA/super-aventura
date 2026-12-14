@@ -32,7 +32,7 @@ try:
             pg.wait_for_timeout(500); c1 = pg.evaluate("SA3D.cloudX")
             if c0 is not None and abs(c1 - c0) > .05: break
         check("Las nubes se mueven", c0 is not None and abs(c1 - c0) > .05, f"{c0} -> {c1}")
-        pg.tap("#play"); pg.wait_for_function("SA3D.state==='play'", timeout=60000)
+        pg.tap("#play"); pg.tap("#modePlat"); pg.wait_for_function("SA3D.state==='play'", timeout=60000)
         pg.evaluate("SA3D.hold=true;SA3D.P.inv=999")
         check("En el celular está la palanca táctil", pg.is_visible("#joy") and not pg.is_visible("#dpad"))
         cdp = ctx.new_cdp_session(pg)

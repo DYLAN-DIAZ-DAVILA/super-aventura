@@ -107,7 +107,7 @@ Adriana, Alexander, Holman, Genesis, Fonchis, William, Super David, Yefreed, Cri
 
 ## Súper Bombas 3D
 
-En el menú del 3D, botón **💣 Súper Bombas** → **Batalla contra 3 CPU** o **Aventura**. Las reglas son las mismas del 2D (los 7 símbolos, calavera, estrella, rondas y campeón): el 2D corre escondido por dentro y el 3D dibuja el tablero con bloques, bombas, llamas, símbolos y los personajes, con **cámara fija** que muestra todo el tablero.
+En el 3D, al pulsar **¡JUGAR!** aparece **¿Qué quieres jugar?** con dos opciones: **🏃 Plataformas** (los niveles de correr y saltar) o **💣 Súper Bombas** → **Batalla contra 3 CPU** o **Aventura**. Las reglas son las mismas del 2D (los 7 símbolos, calavera, estrella, rondas y campeón): el 2D corre escondido por dentro y el 3D dibuja el tablero con bloques, bombas, llamas, símbolos y los personajes, con **cámara fija** que muestra todo el tablero.
 
 - PC: flechas o W A S D para moverte · **Espacio** poner bomba (con el guante: levantarla y lanzarla) · **X** detonar · **Enter** pausa o seguir.
 - Celular: palanca para moverte · botón verde bomba · botón rojo detonar.

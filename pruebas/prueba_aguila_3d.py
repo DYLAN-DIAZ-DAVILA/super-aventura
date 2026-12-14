@@ -16,7 +16,7 @@ try:
         pg.add_init_script("sessionStorage.setItem('sa3d_unl','[0,1,2,3,4,5,6,7,8]');localStorage.setItem('sa3d_q','baja')")
         pg.set_default_timeout(180000)
         pg.goto(f"http://localhost:{PORT}/aventura3d.html"); pg.wait_for_function("window.SA3D && SA3D.state==='title'", timeout=90000)
-        pg.click("text=DYLAN"); pg.click("#play"); pg.evaluate("SA3D.hold=true;SA3D.startLevel(0);SA3D.step(120)")
+        pg.click("text=DYLAN"); pg.click("#play"); pg.click("#modePlat"); pg.evaluate("SA3D.hold=true;SA3D.startLevel(0);SA3D.step(120)")
         r = pg.evaluate("""(()=>{const hs=SA3D.enemies().filter(e=>e.t==='hawk');const h=hs[0];SA3D.P.inv=999;
           SA3D.P.x=h.x+1;SA3D.P.y=0;SA3D.P.z=0;SA3D.P.vx=0;SA3D.hawkTest();const fases=[];let aviso=0,primera=-1,vuelta=-1,segunda=-1,maxv=0,px=h.x,py=h.y;
           for(let f=0;f<60*12;f++){SA3D.P.x=h.x+1;SA3D.P.vx=0;SA3D.step(1);const v=Math.hypot(h.x-px,h.y-py)*60;px=h.x;py=h.y;if(h.dive===1)maxv=Math.max(maxv,v);

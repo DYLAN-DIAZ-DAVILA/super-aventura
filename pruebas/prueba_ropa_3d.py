@@ -37,7 +37,7 @@ try:
         lk = json.loads(pg.evaluate("localStorage.getItem('sa_look')"))
         check("Los botones guardan la ropa para el 2D también", lk.get("4") == {"o": 2, "a": 5}, lk)
         # jugar de lado: la cara mira a la cámara y cambia de lado al caminar
-        pg.click("#play")
+        pg.click("#play"); pg.click("#modePlat")
         pg.evaluate("SA3D.hold=true;SA3D.step(120);SA3D.P.inv=999")
         pg.evaluate("SA3D.K.r=true"); pg.evaluate("SA3D.step(40)"); pg.evaluate("SA3D.K.r=false")
         d1 = pg.evaluate("SA3D.head().dir")

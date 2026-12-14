@@ -19,7 +19,7 @@ try:
         pg.add_init_script("sessionStorage.setItem('sa3d_unl','[0,1,2,3,4,5,6,7,8]');localStorage.setItem('sa3d_q','media')")
         pg.set_default_timeout(180000)
         pg.goto(f"http://localhost:{PORT}/aventura3d.html"); pg.wait_for_function("window.SA3D && SA3D.state==='title'", timeout=60000)
-        pg.click("text=DYLAN"); pg.click("#play"); pg.evaluate("SA3D.hold=true;SA3D.step(120)")
+        pg.click("text=DYLAN"); pg.click("#play"); pg.click("#modePlat"); pg.evaluate("SA3D.hold=true;SA3D.step(120)")
         S = lambda n: pg.evaluate(f"SA3D.step({n})")
         check("Hay un bloque de la moto en el nivel", pg.evaluate("SA3D.LV.g.flat().includes('O')"))
         # golpear el bloque de la moto (columna 106, fila 8) desde abajo

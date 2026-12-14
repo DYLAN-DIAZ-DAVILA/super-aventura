@@ -20,7 +20,7 @@ try:
         pg.add_init_script("sessionStorage.setItem('sa3d_unl','[0,1,2,3,4,5,6,7,8]');localStorage.setItem('sa3d_q','media')")
         pg.set_default_timeout(180000)
         pg.goto(f"http://localhost:{PORT}/aventura3d.html"); pg.wait_for_function("window.SA3D && SA3D.state==='title'", timeout=60000)
-        pg.click("text=DYLAN"); pg.click("#play"); pg.evaluate("SA3D.hold=true;SA3D.step(120)")
+        pg.click("text=DYLAN"); pg.click("#play"); pg.click("#modePlat"); pg.evaluate("SA3D.hold=true;SA3D.step(120)")
         pg.wait_for_function("SA3D.state==='play'")
         ink = "(()=>{const c=SA3D.petCanvas,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n})()"
         for ci, nom in enumerate(NOMBRES):

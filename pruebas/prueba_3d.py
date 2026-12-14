@@ -27,7 +27,7 @@ try:
         check("El menú carga sin errores", not errs, "; ".join(errs[:3]))
         fps = pg.evaluate("""new Promise(r=>{let n=0,t0=performance.now();function f(){n++;if(performance.now()-t0<2000)requestAnimationFrame(f);else r(n/2)}requestAnimationFrame(f)})""")
         print("Cuadros por segundo en este Chrome sin tarjeta gráfica (solo referencia):", fps)
-        pg.click("text=DYLAN"); pg.click("#play")
+        pg.click("text=DYLAN"); pg.click("#play"); pg.click("#modePlat")
         pg.evaluate("SA3D.hold=true;SA3D.step(120)")
         check("Empieza el nivel", pg.evaluate("SA3D.state") == "play")
         S = lambda n: pg.evaluate(f"SA3D.step({n})")

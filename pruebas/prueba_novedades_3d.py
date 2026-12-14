@@ -90,7 +90,7 @@ try:
         # Cris: despierta en su cama, lanza sándwiches y batidos, y al final se acuesta a dormir
         pg.click("#chars button:has-text('CRIS')"); pg.wait_for_timeout(1500)
         pg.screenshot(path=os.path.join(OUT, "nov_cris_seleccion.png"))
-        pg.click("#play"); E("SA3D.hold=true"); S(30)
+        pg.click("#play"); pg.click("#modePlat"); E("SA3D.hold=true"); S(30)
         sl = E("SA3D.sleep"); check("Cris empieza el mundo dormido en su cama", sl["bed"] and sl["lie"] > .9 and sl["sleep"] > 0, sl)
         S(60); check("Mientras duerme salen las Zzz", E("SA3D.sleep.z") > 0)
         E("SA3D.hold=false"); pg.wait_for_timeout(700); pg.screenshot(path=os.path.join(OUT, "nov_cris_cama.png")); E("SA3D.hold=true")
