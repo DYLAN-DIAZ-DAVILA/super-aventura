@@ -105,10 +105,17 @@ Adriana, Alexander, Holman, Genesis, Fonchis, William, Super David, Yefreed, Cri
 
 **Agregar o cambiar un personaje:** poner sus hojas (.jpg) en `assets/personajes/<nombre>/` y correr `python herramientas/cortar_sprites.py`. El programa entiende varios tipos de hoja: poses (2 filas de 5), salto y carrera con letreros, salto y carrera con el nombre arriba (Alexander, Genesis) y acciones con bomba. Las hojas pueden tener fondo blanco o negro (Holman). Las poses quedan en `assets/personajes/<nombre>/sprites/` en formato WebP (pesan 4 veces menos que PNG). La carpeta de cada personaje está en `HSPC` (en `index.html` y en `aventura3d.html`); el programa también escribe `assets/personajes/listos.json`, y el juego solo descarga los personajes de esa lista.
 
+## Skins (otra apariencia del personaje)
+
+Un personaje puede tener skins: otra hoja de poses en una subcarpeta de su carpeta (por ejemplo `assets/personajes/superdavid/skindavid/`). `herramientas/cortar_sprites.py` la recorta igual que la hoja normal y la anota en `assets/personajes/skins.json`; el nombre que se ve en el juego está en `SKIN_NOMBRES` dentro del programa (la de Super David se llama **Conecto**).
+
+En el menú del 3D, al elegir a Super David aparece la fila **✨ Skin: ◀ Original ▶**; con ▶ cambia a Conecto. La tarjeta, el personaje en los niveles, Súper Bombas y el 2D usan la skin elegida (queda guardada en el navegador).
+
 ## Súper Bombas 3D
 
 En el 3D, al pulsar **¡JUGAR!** aparece **¿Qué quieres jugar?** con dos opciones: **🏃 Plataformas** (los niveles de correr y saltar) o **💣 Súper Bombas** → **Batalla contra 3 CPU** o **Aventura**. Las reglas son las mismas del 2D (los 7 símbolos, calavera, estrella, rondas y campeón): el 2D corre escondido por dentro y el 3D dibuja el tablero con bloques, bombas, llamas, símbolos y los personajes, con **cámara fija** que muestra todo el tablero.
 
+- Los personajes caminan más rápido que antes (velocidad base 0,95; con zapatos hasta 1,6). En el celular la palanca da una sola dirección clara (la más inclinada) y, si esa dirección choca con un bloque, el personaje toma la otra que estés marcando.
 - PC: flechas o W A S D para moverte · **Espacio** poner bomba (con el guante: levantarla y lanzarla) · **X** detonar · **Enter** pausa o seguir.
 - Celular: palanca para moverte · botón verde bomba · botón rojo detonar.
 - Por ahora es contra la CPU (sin sala en línea).
@@ -138,6 +145,7 @@ python pruebas/prueba_sala_interacciones.py [capturas]   (sala 2D y 3D sin inter
 python pruebas/prueba_aguila_3d.py   (águila del 3D: aviso, velocidad y descanso)
 python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, sin internet; pausa, salida del creador, vuelta a la sala)
 python pruebas/prueba_cuerpos_2d.py . <carpeta-para-capturas>   (2D: cuerpo completo, carrera y salto en 5 fases de los 6 personajes)
+python pruebas/prueba_skins.py . <carpeta-para-capturas>        (skin Conecto de Super David en 3D y 2D, velocidad y palanca de Súper Bombas 2D)
 python pruebas/prueba_cuerpos_3d.py . <carpeta-para-capturas>   (3D: lo mismo con la foto de cuerpo completo mirando a la cámara)
 python pruebas/prueba_bombas_3d.py . <carpeta-para-capturas>   (Súper Bombas 3D: tablero, bombas, llamas, símbolos, personajes y salir)
 ```

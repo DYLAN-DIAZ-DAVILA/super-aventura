@@ -37,6 +37,10 @@ HOJA_SALTO2_ALTA = dict(HOJA_SALTO2, filas=[(0, 505), (505, 935)], letreros=[(44
 HOJA_SALTO_NEGRA = dict(HOJA_SALTO2, poses=[["idle", "prep", "takeoff", "air", "land"], ["run1", "run2", "run3", "run4", "runfast"]], negra=True)
 
 
+# ajustes por carpeta: la skin "Conecto" de Super David tiene ropa blanca y el nombre pegado a las orejas
+AJUSTES = {"skindavid": {"sin_fugas": 3, "blanco": (0, 0, 520, 70), "claro": (215, 25), "orejas": (0, 520, 122)}}
+
+
 def fondo_negro(rgb):
     borde = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
     return borde.max(axis=1).mean() < 50
@@ -63,15 +67,19 @@ def tipo_hoja(rgb):
     return HOJA_POSES
 
 
-def mascara_fondo(rgb):
+def mascara_fondo(rgb, sin_fugas=0, claro_min=160, claro_sat=42):
     mn, mx = rgb.min(axis=2), rgb.max(axis=2)
-    claro = (mn > 160) & ((mx - mn) < 42)
+    claro = (mn > claro_min) & ((mx - mn) < claro_sat)
     if fondo_negro(rgb):  # hoja con fondo negro: el fondo es lo casi negro unido al borde
         claro = mx < 14  # la ropa negra del dibujo es un poco más clara (25-40) que el fondo (0-5)
     # fondo = lo claro conectado con el borde de la hoja
-    lab, _ = ndimage.label(claro)
+    # con ropa blanca (sin_fugas) el fondo no se cuela por las rendijas finas de la línea del dibujo
+    base = ndimage.binary_erosion(claro, iterations=sin_fugas, border_value=1) if sin_fugas else claro
+    lab, _ = ndimage.label(base)
     borde = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     fondo = np.isin(lab, list(borde))
+    if sin_fugas:
+        fondo = ndimage.binary_dilation(fondo, iterations=sin_fugas) & claro
     if not fondo_negro(rgb):
         # huecos encerrados (entre las piernas, entre el brazo y el cuerpo): son fondo si tienen el mismo blanco parejo del fondo.
         # La ropa blanca, las camisas y los dientes son un poco más grises o tienen sombras, y se quedan.
@@ -162,7 +170,10 @@ def cortar_hoja(ruta):
     im = Image.open(ruta).convert("RGB")
     rgb = np.asarray(im).astype(np.int16)
     hoja = tipo_hoja(rgb)
-    fondo = mascara_fondo(rgb)
+    aj = AJUSTES.get(pathlib.Path(ruta).parent.name, {})
+    if "blanco" in aj:
+        hoja = dict(hoja, blanco=aj["blanco"])
+    fondo = mascara_fondo(rgb, aj.get("sin_fugas", 0), *aj.get("claro", (160, 42)))
     figura = ndimage.binary_opening(~fondo, iterations=1)
     figura = quitar_letreros(rgb, figura, hoja.get("letreros", []))
     if hoja.get("blanco"):  # letras del nombre que tocan el pelo: se borra la franja de arriba (el pelo empieza más abajo)
@@ -174,8 +185,16 @@ def cortar_hoja(ruta):
     if cab:  # el nombre con la corona de arriba a la izquierda: se borra aunque toque el pelo del primer personaje
         x0, y0, x1, y1 = cab
         r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-        color = ((g - r > 40) & (g - b > 40)) | ((r > 170) & (g > 140) & (b < 110)) | ((b - g > 50) & (r - g > 20))  # brocha verde o morada, corona amarilla
+        color = ((g - r > 25) & (g - b > 25)) | ((r > 170) & (g > 140) & (b < 110)) | ((b - g > 50) & (r - g > 20))  # brocha verde o morada, corona amarilla
         figura[y0:y1 + 8, x0:x1] &= ~ndimage.binary_dilation(color, iterations=1)[y0:y1 + 8, x0:x1]
+    if "orejas" in aj:  # el nombre toca las orejas: en esa franja solo queda lo que sube desde la cabeza (orejas y su línea)
+        x0, x1, yb = aj["orejas"]
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        claro = ~((rgb.max(axis=2) < 90) | (g - np.maximum(r, b) > 12))
+        tira = (claro & figura)[:yb + 6, x0:x1]
+        lab_t, _ = ndimage.label(tira)
+        sube = np.isin(lab_t, np.unique(lab_t[-1])) & (lab_t > 0)
+        figura[:yb, x0:x1] &= ndimage.binary_dilation(sube, iterations=3)[:yb]
     H, W = figura.shape
     CORTES_HECHOS.clear()
     figura = separar_filas(figura, [y1 for (_y0, y1) in hoja["filas"][:-1]], rgb)
@@ -246,6 +265,10 @@ def cortar_hoja(ruta):
                     return False  # pedacito de la figura vecina que quedó al separar las filas
                 if areas[j - 1] < 3000 and ys.stop < my.start + 25 and rgb[ys, xs][lab[ys, xs] == j].mean() < 90:
                     return False  # trozo oscuro suelto encima de la cabeza (pie de la pose de arriba)
+                if areas[j - 1] < 3000 and ys.start < my.start + (my.stop - my.start) * 0.3:
+                    px = rgb[ys, xs][lab[ys, xs] == j].astype(int)
+                    if (px[:, 1] - np.maximum(px[:, 0], px[:, 2])).mean() > 20:
+                        return False  # raya verde suelta de la brocha del nombre
                 cb = hoja.get("cabecera")
                 if cb and ys.start < cb[3] and xs.stop <= cb[2] and areas[j - 1] < 3000 and ys.stop < my.start + 40:
                     return False  # raya suelta del nombre de arriba
@@ -306,8 +329,8 @@ def quitar_halo(pieza, m, negra=False):
     return Image.fromarray(out, "RGBA")
 
 
-def guardar(nombre_pj, hojas):
-    out = RAIZ / nombre_pj / "sprites"
+def guardar(carpeta, hojas):
+    out = carpeta / "sprites"
     out.mkdir(exist_ok=True)
     for viejo in list(out.glob("*.png")) + list(out.glob("*.webp")):  # se rehace todo para que no queden poses de una corrida anterior
         viejo.unlink()
@@ -346,18 +369,35 @@ def guardar(nombre_pj, hojas):
     return manifiesto
 
 
+# nombre que se ve en el juego para cada skin (carpeta dentro de la del personaje); si no está, se usa el nombre de la carpeta
+SKIN_NOMBRES = {"skindavid": "Conecto"}
+
+
+def procesar(carpeta):
+    fotos = sorted(f for ext in ("*.jpg", "*.jpeg", "*.png") for f in carpeta.glob(ext))
+    if not fotos:
+        return None
+    hojas = [cortar_hoja(f) for f in fotos]
+    hojas.sort(key=lambda h: 0 if "prep" in h[1] else 2 if h[2] != "idle" else 1)  # la hoja de salto y carrera manda en correr y quieto
+    return guardar(carpeta, hojas)
+
+
 if __name__ == "__main__":
-    listos = []
+    listos, skins = [], {}
     for carpeta in sorted(p for p in RAIZ.iterdir() if p.is_dir()):
-        fotos = sorted(f for ext in ("*.jpg", "*.jpeg", "*.png") for f in carpeta.glob(ext))
-        if not fotos:
+        m = procesar(carpeta)
+        if m is None:
             print(carpeta.name, "(sin foto todavía)")
             continue
-        hojas = [cortar_hoja(f) for f in fotos]
-        hojas.sort(key=lambda h: 0 if "prep" in h[1] else 2 if h[2] != "idle" else 1)  # la hoja de salto y carrera manda en correr y quieto
-        m = guardar(carpeta.name, hojas)
         print(carpeta.name, sorted(m))
         if "idle" in m:
             listos.append(carpeta.name)
+        # skins: cada subcarpeta con su hoja (por ejemplo superdavid/skindavid) es otra apariencia del mismo personaje
+        for sub in sorted(q for q in carpeta.iterdir() if q.is_dir() and q.name != "sprites"):
+            ms = procesar(sub)
+            if ms and "idle" in ms:
+                print("  skin", sub.name, sorted(ms))
+                skins.setdefault(carpeta.name, []).append({"id": sub.name, "nombre": SKIN_NOMBRES.get(sub.name, sub.name.capitalize())})
     # el juego solo descarga los personajes de esta lista (así no pide archivos que todavía no existen)
     (RAIZ / "listos.json").write_text(json.dumps(listos, ensure_ascii=False), encoding="utf-8")
+    (RAIZ / "skins.json").write_text(json.dumps(skins, ensure_ascii=False), encoding="utf-8")
