@@ -28,7 +28,7 @@ try:
         txt = pg.inner_text("#lookrow")
         check("El menú muestra la ropa y el accesorio guardados en el 2D", "ROJO" in txt and "CORONA" in txt, txt.replace("\n", " "))
         h = pg.evaluate("SA3D.head()")
-        check("La cabeza es la foto plana del 2D con su corona", h["acc"] == 4 and h["w"] > 150, h)
+        check("La cabeza es la foto plana del 2D con su corona (o su foto de cuerpo completo)", h["acc"] == 4 and (h["w"] > 150 or pg.evaluate("SA3D.P.hero.userData.sprOn===1")), h)
         check("La ropa ROJO cambia el color de la camiseta", h["torso"] != "#1c1c22" and int(h["torso"][1:3], 16) > int(h["torso"][5:7], 16), h["torso"])
         pg.screenshot(path=os.path.join(OUT, "ropa_1_menu.png"))
         # cambiar con los botones: siguiente ropa y siguiente accesorio

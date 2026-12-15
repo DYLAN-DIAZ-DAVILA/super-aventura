@@ -109,6 +109,14 @@ En el menú del 3D cada tarjeta muestra al personaje de cuerpo completo.
 
 En Plataformas (2D y 3D), cuando Dylan se para encima del tubo secreto y presiona abajo, se ven los cuadros de su hoja `Dylan1.jpg`: se agarra del borde, se va metiendo y desaparece; al salir por el otro tubo los cuadros van al revés. Los demás personajes bajan por el tubo como siempre.
 
+## Caminar, golpe, victoria y derrota
+
+Con una hoja `caminar….jpg` en la carpeta del personaje (formato e instrucción para pedirla en `assets/personajes/COMO_HACER_HOJAS.md`), el personaje camina antes de correr (a poca velocidad en Plataformas y siempre en Súper Bombas), pone cara de golpe y celebra o se pone triste al terminar la ronda. Mientras no tenga esa hoja: el ganador de la ronda de Súper Bombas baila y los demás quedan mareados.
+
+Las fotos llevan una versión (`assets/personajes/version.json`, la escribe `herramientas/cortar_sprites.py`): el juego la lee siempre fresca y la pega a cada descarga, así el navegador nunca usa fotos viejas.
+
+En Plataformas 3D, una flecha amarilla que rebota marca el tubo secreto (como la ▼ del 2D).
+
 ## Música y efectos de sonido
 
 La música de los dos juegos sale de `musica.js`, un motor propio que no usa archivos de audio: batería moderna (bombo con "respiración" sobre el bajo, caja con palmas y platillos), bajo de sintetizador con filtro, colchón de acordes, arpegio con eco y melodía. Cada canción tiene partes (intro, A, B, quiebre y subida) y se compone con una semilla, así que es propia y no imita a ningún otro juego. Hay un estilo por momento: aventura (niveles), batalla (Súper Bombas y carreras), jefe, calma, cueva, menú y poder (proteína). Si `musica.js` no carga, suena la música anterior.
@@ -125,7 +133,7 @@ En el menú del 3D, al elegir a Super David aparece la fila **✨ Skin: ◀ Orig
 
 En el 3D, al pulsar **¡JUGAR!** aparece **¿Qué quieres jugar?** con dos opciones: **🏃 Plataformas** (los niveles de correr y saltar) o **💣 Súper Bombas** → **Batalla contra 3 CPU** o **Aventura**. Las reglas son las mismas del 2D (los 7 símbolos, calavera, estrella, rondas y campeón): el 2D corre escondido por dentro y el 3D dibuja el tablero con bloques, bombas, llamas, símbolos y los personajes, con **cámara fija** que muestra todo el tablero.
 
-- **Cámara de frente:** el tablero 3D se ve casi desde arriba, como el 2D (cuadrícula recta), sin perder el volumen de bloques y personajes.
+- **Vista como el 2D:** el tablero 3D se ve casi desde arriba, con lente muy cerrada (todas las casillas del mismo tamaño, también con el celular en vertical) y ocupa todo el alto o todo el ancho de la pantalla. Los personajes se dibujan encima de los bloques y por filas, como en el 2D. En el celular los botones dicen **BOMBA** y **DETONAR**.
 - **Recoger y lanzar con el guante:** el personaje se agacha (la bomba sigue en el piso), la sube a las manos, la sostiene y al lanzarla la bomba sale desde sus manos. Si su foto "sostener" ya trae la bomba en las manos, no se dibuja otra encima; si no tiene esa foto, la lleva sobre la cabeza.
 - Los personajes caminan más rápido que antes (velocidad base 0,95; con zapatos hasta 1,6). En el celular la palanca da una sola dirección clara (la más inclinada) y, si esa dirección choca con un bloque, el personaje toma la otra que estés marcando.
 - PC: flechas o W A S D para moverte · **Espacio** poner bomba (con el guante: levantarla y lanzarla) · **X** detonar · **Enter** pausa o seguir.

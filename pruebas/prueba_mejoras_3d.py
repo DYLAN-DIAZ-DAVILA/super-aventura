@@ -56,7 +56,7 @@ try:
 
         # pelo dorado con el ki
         E("SA3D.P.inv=0;SA3D.startKi();SA3D.hold=false"); pg.wait_for_timeout(1200)
-        check("Con el ki el pelo se pone dorado", E("SA3D.headKey()"))
+        check("Con el ki el pelo se pone dorado (o sale su foto de súper poder)", E("SA3D.headKey()") or E("SA3D.P.hero.userData.pose==='aura'"), E("SA3D.P.hero.userData.pose"))
         pg.screenshot(path=os.path.join(OUT, "mej_pelo_dorado.png")); E("SA3D.hold=true;SA3D.P.ki=0")
 
         # escena del personaje (la misma del 2D) y baile de victoria en la bandera

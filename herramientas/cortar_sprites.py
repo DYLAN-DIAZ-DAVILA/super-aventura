@@ -34,6 +34,8 @@ HOJA_SALTO2 = {"filas": [(0, 445), (445, 795)], "poses": [["idle", "prep", "take
                "letreros": [(395, 448), (740, 798)], "cabecera": (0, 0, 560, 100), "borrar": [(403, 441), (752, 790)]}
 HOJA_SALTO2_ALTA = dict(HOJA_SALTO2, filas=[(0, 505), (505, 935)], letreros=[(445, 505), (858, 912)], cabecera=(0, 0, 500, 112), borrar=[], blanco=(0, 0, 500, 74),
                         cols=[[0, 262, 525, 787, 1050, 1312]] * 2)
+# hoja de caminar, golpe, victoria y derrota (ver assets/personajes/COMO_HACER_HOJAS.md); se reconoce porque el archivo se llama "caminar..."
+HOJA_CAMINAR = dict(HOJA_SALTO2, ref="walk1", poses=[["walk1", "walk2", "walk3", "walk4", "hurt"], ["win1", "win2", "win3", "lose1", "lose2"]])
 HOJA_SALTO_NEGRA = dict(HOJA_SALTO2, poses=[["idle", "prep", "takeoff", "air", "land"], ["run1", "run2", "run3", "run4", "runfast"]], negra=True)
 
 
@@ -174,7 +176,7 @@ def separar_filas(figura, cortes, rgb):
 def cortar_hoja(ruta):
     im = Image.open(ruta).convert("RGB")
     rgb = np.asarray(im).astype(np.int16)
-    hoja = tipo_hoja(rgb)
+    hoja = HOJA_CAMINAR if "caminar" in pathlib.Path(ruta).name.lower() else tipo_hoja(rgb)
     aj = AJUSTES.get(pathlib.Path(ruta).parent.name, {})
     if "blanco" in aj:
         hoja = dict(hoja, blanco=aj["blanco"])
@@ -467,3 +469,10 @@ if __name__ == "__main__":
     (RAIZ / "listos.json").write_text(json.dumps(listos, ensure_ascii=False), encoding="utf-8")
     (RAIZ / "tarjetas.json").write_text(json.dumps(TARJETAS, ensure_ascii=False), encoding="utf-8")
     (RAIZ / "skins.json").write_text(json.dumps(skins, ensure_ascii=False), encoding="utf-8")
+    # versión de las fotos: el juego la lee siempre fresca y la pega a cada descarga, así el navegador no usa fotos viejas
+    import hashlib
+    h = hashlib.md5()
+    for f in sorted(RAIZ.rglob("*")):
+        if f.is_file() and f.suffix in (".json", ".webp") and f.name != "version.json":
+            h.update(f.relative_to(RAIZ).as_posix().encode()); h.update(f.read_bytes())
+    (RAIZ / "version.json").write_text(json.dumps({"v": h.hexdigest()[:10]}), encoding="utf-8")
