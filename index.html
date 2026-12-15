@@ -1368,20 +1368,20 @@ function hsDraw(i,pose,cx,fy,H,dir,sx,sy){const sp=HSP[i],im=sp.im[pose]||sp.im.
 /* elige la pose según lo que hace el personaje (correr, salto en 5 fases, lanzar, patear, mareado, poder...) */
 function hsPoseOf(i,o){if(o.tube&&HSP[i].im[o.tube])return o.tube;if(o.ki)return'aura';if(o.dizzy)return'dizzy';if(o.pick)return HSP[i].im.pickup?'pickup':HSP[i].im.prep?'prep':HSP[i].im.land?'land':'prep';/* sin foto de agacharse: la de quieto encogida */if(o.toss)return hsPose(i,o.toss>.66&&HSP[i].im.windup?'windup':'throw');if(o.lift)return'hold';if(o.shove)return'kick';
  if(o.air){const ja=o.jt||0,vy=o.vy;if(vy!=null&&vy<0&&ja<5)return'prep';if(vy!=null&&vy<0&&ja<14)return'takeoff';return'air'}
- if(o.land>0)return'land';if(o.crouch)return'crouch';if(o.walk){const im=HSP[i].im;if(!o.fast&&im.walk1&&im.walk4&&(o.slow||o.bomb))return['walk1','walk2','walk3','walk4'][Math.floor(((o.ph||0)*.6)%4+4)%4];/* caminar (con la hoja de caminar) */return o.fast&&im.runfast?'runfast':hsRun(i,o.ph||0)}return'idle'}
+ if(o.dance&&HSP[i].im.win1){const fr=['win1','win2','win3','win4','win5','win6','win7','win8'].filter(k=>HSP[i].im[k]);return fr[Math.floor(o.dance/9)%fr.length]}/* festejo con su hoja */if(o.land>0)return'land';if(o.crouch)return'crouch';if(o.walk){const im=HSP[i].im;if(!o.fast&&(o.slow||o.bomb)){const fr=['walk1','walk2','walk3','walk4','walk5','walk6','walk7','walk8'].filter(k=>im[k]);if(fr.length>=4)return fr[Math.floor(((o.ph||0)*.6*fr.length/4)%fr.length+fr.length)%fr.length]}/* caminar (con la hoja de caminar) */return o.fast&&im.runfast?'runfast':hsRun(i,o.ph||0)}return'idle'}
 /* las 5 fases del salto: si el personaje no trae esa foto, se arma con la más parecida y se encoge o estira (rodillas) */
-function hsImg(i,pose){const im=HSP[i].im;if(im[pose])return[pose,1,1];
- if(pose==='prep'||pose==='land'||pose==='crouch')return['idle',1.1,.8];if(pose==='takeoff')return[im.run1?'run1':'idle',.94,1.07];if(pose==='air')return[im.run2?'run2':'idle',1,1];return[hsPose(i,pose),1,1]}
+function hsImg(i,pose){const im=HSP[i].im;if(im[pose])return[pose,1,1];/* sin estirar ni aplastar las fotos */
+ if(pose==='prep'||pose==='land'||pose==='crouch')return[im.land?'land':im.prep?'prep':im.dizzy?'dizzy':'idle',1,1];if(pose==='takeoff')return[im.run1?'run1':'idle',1,1];if(pose==='air')return[im.run2?'run2':'idle',1,1];return[hsPose(i,pose),1,1]}
 function hsHero(i,cx,fy,o){const H=o.big===false?36:45,[pose,sx0,sy0]=hsImg(i,hsPoseOf(i,o));let sy=sy0,sx=sx0;
- if(o.ground&&!o.walk&&pose==='idle'&&!o.dance){sy=1+Math.sin(fr*.08)*.012}
- if(o.dance){const b=Math.sin(o.dance*.32);sy=1+b*.05;sx=1-b*.04}
+ 
+ 
  if(o.ground){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(cx,fy,H*.18,1.6,0,0,7);ctx.fill()}
  if(o.fire&&!o.ki){ctx.save();ctx.globalAlpha=.35+Math.sin(fr*.3)*.1;ctx.fillStyle='#ff5a2a';ctx.beginPath();ctx.ellipse(cx,fy-H*.45,H*.3,H*.55,0,0,7);ctx.fill();ctx.restore()}
  hsDraw(i,pose,cx,fy,H,o.dir||1,sx,sy)}
 function hsFront(i,cx,fy,o){const H=45;let pose='idle',sy=1,bob=0,dir=1;
- if(o.pick){pose=hsPose(i,'pickup');if(pose==='idle')sy=.8}else if(o.toss)pose=hsPose(i,o.toss>.66&&HSP[i].im.windup?'windup':'throw');else if(o.lift)pose=hsPose(i,'hold');else if(o.back)pose=hsPose(i,'back');
+ if(o.pick){pose=hsPose(i,'pickup')}else if(o.toss)pose=hsPose(i,o.toss>.66&&HSP[i].im.windup?'windup':'throw');else if(o.lift)pose=hsPose(i,'hold');else if(o.back)pose=hsPose(i,'back');
  if(o.walkF){bob=Math.abs(Math.sin((o.ph||0)*2.2))*2.2;dir=Math.sin((o.ph||0)*1.1)>0?1:-1}
- if(o.wave){bob=Math.abs(Math.sin(fr*.15))*3;sy=1+Math.sin(fr*.3)*.02}
+ if(o.wave){bob=Math.abs(Math.sin(fr*.15))*3}
  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(cx,fy,H*.2,1.8,0,0,7);ctx.fill();
  hsDraw(i,pose,cx,fy-bob,H,dir,1,sy)}
 function drawHero(i,cx,fy,o){if(hsOk(i)){hsHero(i,cx,fy,o);return}const L0=lookOf(i);LH=null;REMAP=OMAPS[L0.o]||null;try{drawHero0(i,cx,fy,o)}finally{REMAP=null}if(L0.a&&LH)drawAcc(L0.a,LH,o.dir)}

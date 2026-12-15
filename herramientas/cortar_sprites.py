@@ -36,15 +36,28 @@ HOJA_SALTO2_ALTA = dict(HOJA_SALTO2, filas=[(0, 505), (505, 935)], letreros=[(44
                         cols=[[0, 262, 525, 787, 1050, 1312]] * 2)
 # hoja de caminar, golpe, victoria y derrota (ver assets/personajes/COMO_HACER_HOJAS.md); se reconoce porque el archivo se llama "caminar..."
 HOJA_CAMINAR = dict(HOJA_SALTO2, ref="walk1", poses=[["walk1", "walk2", "walk3", "walk4", "hurt"], ["win1", "win2", "win3", "lose1", "lose2"]])
+# hoja de caminar de 8 cuadros en 2 filas de 4 (la de Dylan: Dylan4.jpeg)
+HOJA_CAMINAR8 = {"filas": [(0, 520), (520, 1024)], "ref": "walk1", "cols": [[0, 384, 768, 1152, 1536]] * 2,
+                 "poses": [["walk1", "walk2", "walk3", "walk4"], ["walk5", "walk6", "walk7", "walk8"]],  # en la de Dylan el 1 se descarta (ver "quitar")
+                 "letreros": [(478, 528), (936, 990)], "cabecera": (0, 0, 560, 100), "borrar": [(484, 524), (942, 986)]}
+# hoja de festejo de 8 cuadros en 2 filas de 4 (la de Dylan: Dylan5.jpg, 1312 x 1199)
+HOJA_FESTEJO8 = {"filas": [(0, 600), (600, 1199)], "ref": "win1", "cols": [[0, 328, 656, 984, 1312]] * 2,
+                 "poses": [["win1", "win2", "win3", "win4"], ["win5", "win6", "win7", "win8"]],
+                 "letreros": [(556, 606), (1122, 1176)], "cabecera": (0, 0, 580, 118), "borrar": [(562, 602), (1128, 1172)]}
 HOJA_SALTO_NEGRA = dict(HOJA_SALTO2, poses=[["idle", "prep", "takeoff", "air", "land"], ["run1", "run2", "run3", "run4", "runfast"]], negra=True)
 
 
 # ajustes por carpeta: la skin "Conecto" de Super David tiene ropa blanca y el nombre pegado a las orejas
 # "ignorar": hojas de la carpeta que no son poses (la entrada al tubo de Dylan); "tarjeta": foto para el cuadro de escoger personaje
 AJUSTES = {"Dylan": {"ignorar": ["dylan1.jpg", "dylan3.jpg"], "tarjeta": "dylan3.jpg",
+                     "quitar": ["walk1"],  # el cuadro 1 de caminar queda tapado por el letrero; el 8 es casi la misma pose
                      # entrada al tubo: cuadros (x0, x1, y0, y1) de la hoja dylan1; se quita el tubo verde dibujado (en el juego está el tubo 3D)
                      "tubo": {"hoja": "dylan1.jpg", "cuadros": [("tube1", 1190, 1430, 150, 480), ("tube2", 80, 310, 600, 930),
-                                                                 ("tube3", 420, 650, 600, 930), ("tube4", 800, 1030, 600, 930)]}, "brocha": (0, 430, 118, 40), "blanco": (0, 0, 430, 78)},
+                                                                 ("tube3", 420, 650, 600, 930), ("tube4", 800, 1030, 600, 930)]},
+                     "brocha": (0, 430, 118, 40), "blanco": (0, 0, 430, 78),
+                     # ajustes de cada hoja (reemplazan a los de la carpeta para esa hoja)
+                     "hojas": {"dylan4.jpeg": {"tipo": "caminar8", "blancos": [(1170, 0, 1536, 92)]},  # letrero "CAMINAR"
+                               "dylan5.jpg": {"tipo": "festejo8", "blancos": [(1010, 0, 1312, 88)], "brocha": (0, 580, 126, 40), "blanco": (0, 0, 580, 70)}}},  # letrero "FESTEJO"
            "skindavid": {"sin_fugas": 3, "blanco": (0, 0, 520, 70), "claro": (215, 25), "orejas": (0, 520, 122)}}
 
 
@@ -176,13 +189,18 @@ def separar_filas(figura, cortes, rgb):
 def cortar_hoja(ruta):
     im = Image.open(ruta).convert("RGB")
     rgb = np.asarray(im).astype(np.int16)
-    hoja = HOJA_CAMINAR if "caminar" in pathlib.Path(ruta).name.lower() else tipo_hoja(rgb)
-    aj = AJUSTES.get(pathlib.Path(ruta).parent.name, {})
+    nombre = pathlib.Path(ruta).name.lower()
+    aj0 = AJUSTES.get(pathlib.Path(ruta).parent.name, {})
+    aj = dict(aj0, **aj0.get("hojas", {}).get(nombre, {}))
+    tipo = aj.get("tipo")
+    hoja = HOJA_CAMINAR8 if tipo == "caminar8" else HOJA_FESTEJO8 if tipo == "festejo8" else HOJA_CAMINAR if "caminar" in nombre else tipo_hoja(rgb)
     if "blanco" in aj:
         hoja = dict(hoja, blanco=aj["blanco"])
     fondo = mascara_fondo(rgb, aj.get("sin_fugas", 0), *aj.get("claro", (160, 42)))
     figura = ndimage.binary_opening(~fondo, iterations=1)
     figura = quitar_letreros(rgb, figura, hoja.get("letreros", []))
+    for (x0, y0, x1, y1) in aj.get("blancos", []):
+        figura[y0:y1, x0:x1] = False
     if hoja.get("blanco"):  # letras del nombre que tocan el pelo: se borra la franja de arriba (el pelo empieza más abajo)
         x0, y0, x1, y1 = hoja["blanco"]
         figura[y0:y1, x0:x1] = False
@@ -359,6 +377,8 @@ def guardar(carpeta, hojas):
         ESCALA.setdefault(str(carpeta), escala)
         rgba = im.convert("RGBA")
         for pose, p in poses.items():
+            if pose in AJUSTES.get(carpeta.name, {}).get("quitar", []):  # cuadro que se descarta (tapado por un letrero)
+                continue
             if pose in manifiesto:  # la primera hoja manda
                 continue
             y0, y1, x0, x1 = p["box"]

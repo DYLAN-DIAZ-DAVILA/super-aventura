@@ -111,6 +111,8 @@ En Plataformas (2D y 3D), cuando Dylan se para encima del tubo secreto y presion
 
 ## Caminar, golpe, victoria y derrota
 
+Dylan ya tiene las suyas: `Dylan4.jpeg` (caminar, 8 cuadros en 2 filas de 4; el 1 se descarta porque el letrero le tapa el pelo) y `Dylan5.jpg` (festejo, 8 cuadros). Camina el primer medio segundo al arrancar y luego corre; festeja con sus 8 cuadros en la bandera, al ganar la ronda de Súper Bombas y al escogerlo en el menú. Las fotos ya no se estiran ni se aplastan: si falta una pose se usa la más parecida tal cual. En Plataformas 3D se camina a 6,6 y se corre a 9,4.
+
 Con una hoja `caminar….jpg` en la carpeta del personaje (formato e instrucción para pedirla en `assets/personajes/COMO_HACER_HOJAS.md`), el personaje camina antes de correr (a poca velocidad en Plataformas y siempre en Súper Bombas), pone cara de golpe y celebra o se pone triste al terminar la ronda. Mientras no tenga esa hoja: el ganador de la ronda de Súper Bombas baila y los demás quedan mareados.
 
 Las fotos llevan una versión (`assets/personajes/version.json`, la escribe `herramientas/cortar_sprites.py`): el juego la lee siempre fresca y la pega a cada descarga, así el navegador nunca usa fotos viejas.
@@ -133,7 +135,7 @@ En el menú del 3D, al elegir a Super David aparece la fila **✨ Skin: ◀ Orig
 
 En el 3D, al pulsar **¡JUGAR!** aparece **¿Qué quieres jugar?** con dos opciones: **🏃 Plataformas** (los niveles de correr y saltar) o **💣 Súper Bombas** → **Batalla contra 3 CPU** o **Aventura**. Las reglas son las mismas del 2D (los 7 símbolos, calavera, estrella, rondas y campeón): el 2D corre escondido por dentro y el 3D dibuja el tablero con bloques, bombas, llamas, símbolos y los personajes, con **cámara fija** que muestra todo el tablero.
 
-- **Vista como el 2D:** el tablero 3D se ve casi desde arriba, con lente muy cerrada (todas las casillas del mismo tamaño, también con el celular en vertical) y ocupa todo el alto o todo el ancho de la pantalla. Los personajes se dibujan encima de los bloques y por filas, como en el 2D. En el celular los botones dicen **BOMBA** y **DETONAR**.
+- **Vista como el 2D:** el tablero 3D se ve casi desde arriba, con lente muy cerrada (todas las casillas del mismo tamaño, también con el celular en vertical) y ocupa todo el alto o todo el ancho de la pantalla. Los personajes se dibujan encima de los bloques y por filas, como en el 2D. La cámara se inclina un poco (27°) para que se note el volumen de bloques y personajes sin deformar la cuadrícula. En el celular los botones son **A** y **B** como en el 2D (los dos ponen la bomba; B la detona con el control remoto).
 - **Recoger y lanzar con el guante:** el personaje se agacha (la bomba sigue en el piso), la sube a las manos, la sostiene y al lanzarla la bomba sale desde sus manos. Si su foto "sostener" ya trae la bomba en las manos, no se dibuja otra encima; si no tiene esa foto, la lleva sobre la cabeza.
 - Los personajes caminan más rápido que antes (velocidad base 0,95; con zapatos hasta 1,6). En el celular la palanca da una sola dirección clara (la más inclinada) y, si esa dirección choca con un bloque, el personaje toma la otra que estés marcando.
 - PC: flechas o W A S D para moverte · **Espacio** poner bomba (con el guante: levantarla y lanzarla) · **X** detonar · **Enter** pausa o seguir.
@@ -167,6 +169,7 @@ python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, si
 python pruebas/prueba_cuerpos_2d.py . <carpeta-para-capturas>   (2D: cuerpo completo, carrera y salto en 5 fases de los 6 personajes)
 python pruebas/prueba_tubo_dylan.py . <carpeta-para-capturas>   (Dylan se mete al tubo con sus 4 cuadros, en 3D y 2D)
 python pruebas/prueba_recoger_bomba.py . <carpeta-para-capturas>   (secuencia de recoger, sostener y lanzar la bomba en 2D y 3D)
+python pruebas/prueba_caminar.py . <carpeta-para-capturas>   (caminar antes de correr y festejo con las hojas de Dylan)
 python pruebas/prueba_skins.py . <carpeta-para-capturas>        (skin Conecto de Super David en 3D y 2D, velocidad y palanca de Súper Bombas 2D)
 python pruebas/prueba_cuerpos_3d.py . <carpeta-para-capturas>   (3D: lo mismo con la foto de cuerpo completo mirando a la cámara)
 python pruebas/prueba_bombas_3d.py . <carpeta-para-capturas>   (Súper Bombas 3D: tablero, bombas, llamas, símbolos, personajes y salir)
