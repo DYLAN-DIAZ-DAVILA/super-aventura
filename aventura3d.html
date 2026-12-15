@@ -1881,7 +1881,7 @@ function bmStart(mode){$('bmMenu').hidden=true;audioInit();BM.mode=mode;BM.on=tr
  bmFrame();const t0=performance.now();const iv=setInterval(()=>{if(!BM.on){clearInterval(iv);return}let g=null;try{g=BM.f.contentWindow.__game}catch(_){}
   if(g&&BM.f.contentDocument.getElementById('g')){clearInterval(iv);try{g.setSel(P.ci);g.bomb(mode);BM.w=g}catch(e){console.error(e);bmStop()}}
   else if(performance.now()-t0>20000){clearInterval(iv);$('bmMsg').innerHTML='No se pudo cargar Súper Bombas.<small>Revisa la conexión y vuelve a intentar.</small>'}},120)}
-function bmStop(){BM.on=false;BM.w=null;if(BM.f){BM.f.remove();BM.f=null}for(const h of BM.heroes)if(h){BMG.remove(h.h);if(h.mk)BMG.remove(h.mk)}BM.heroes=[];
+function bmStop(){BM.on=false;try{resize()}catch(_){}/* vuelve la lente normal */;BM.w=null;if(BM.f){BM.f.remove();BM.f=null}for(const h of BM.heroes)if(h){BMG.remove(h.h);if(h.mk)BMG.remove(h.mk)}BM.heroes=[];
  for(const row of BM.cells)if(row)for(const o of row)if(o)BMG.remove(o);BM.cells=[];BMG.visible=false;$('bmHud').hidden=true;$('sim').hidden=false;$('bmGo').hidden=true;if(world)world.visible=true;
  for(const k in BM.keys)BM.keys[k]=false;toTitle()}
 /* teclas y botones del 3D → teclas del 2D (dentro del marco) */
@@ -1900,7 +1900,9 @@ function bmUpdate(dt){if(!BM.on)return;const g=BM.w;if(!g){return}
  /* el 2D corre solo dentro del marco; si el navegador lo frena (marco escondido), lo avanzamos desde aquí */
  if(B.t===BM.lastT){BM.stall+=dt;if(BM.stall>.2){BM.acc+=dt*60;const n=Math.min(6,Math.floor(BM.acc));if(n>0){BM.acc-=n;try{g.steps(n)}catch(_){}}}}else{BM.stall=0;BM.acc=0}BM.lastT=B.t;
  /* cámara fija mirando todo el tablero */
- const asp=innerWidth/Math.max(1,innerHeight),dist=asp<1?28:asp<1.5?20:16.8;camera.position.set(0,dist*.8,dist*.78);camera.lookAt(0,-.6,.6);
+ /* cámara de frente, casi encima del tablero (como el 2D): poca inclinación y lente cerrada para que la cuadrícula se vea recta, sin perder el volumen */
+ const asp=innerWidth/Math.max(1,innerHeight),FOV=30,th=Math.tan(FOV/2*Math.PI/180),dist=Math.max(7.9/th,8.6/(th*asp)),el=72*Math.PI/180;
+ if(camera.fov!==FOV){camera.fov=FOV;camera.updateProjectionMatrix()}camera.position.set(0,dist*Math.sin(el),dist*Math.cos(el)+.25);camera.lookAt(0,0,.25);
  sun.position.set(SUND.x*40,Math.max(20,SUND.y*40),SUND.z*40+8);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
  if(!B.g)return;
  for(let y=0;y<BMH;y++)for(let x=0;x<BMW;x++){const c=B.g[y][x],o=bmCell(x,y,c);if(o){const br=B.brk&&B.brk.find(q=>q.tx===x&&q.ty===y);if(br){const u=br.t/22;o.scale.setScalar(Math.max(.05,u));o.position.y=o.userData.y0*u}else if(o.scale.x!==1&&c!==2&&c!==5&&c!==1&&c!==3){}}}
