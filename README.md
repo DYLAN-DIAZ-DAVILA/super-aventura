@@ -109,6 +109,12 @@ En el menú del 3D cada tarjeta muestra al personaje de cuerpo completo.
 
 En Plataformas (2D y 3D), cuando Dylan se para encima del tubo secreto y presiona abajo, se ven los cuadros de su hoja `Dylan1.jpg`: se agarra del borde, se va metiendo y desaparece; al salir por el otro tubo los cuadros van al revés. Los demás personajes bajan por el tubo como siempre.
 
+## Música y efectos de sonido
+
+La música de los dos juegos sale de `musica.js`, un motor propio que no usa archivos de audio: batería moderna (bombo con "respiración" sobre el bajo, caja con palmas y platillos), bajo de sintetizador con filtro, colchón de acordes, arpegio con eco y melodía. Cada canción tiene partes (intro, A, B, quiebre y subida) y se compone con una semilla, así que es propia y no imita a ningún otro juego. Hay un estilo por momento: aventura (niveles), batalla (Súper Bombas y carreras), jefe, calma, cueva, menú y poder (proteína). Si `musica.js` no carga, suena la música anterior.
+
+Los efectos de sonido (salto, moneda, poder, golpe, tubo, bandera, patada, recoger bomba, victoria) ya no usan ondas cuadradas de consola: son tonos suaves con capas de ruido filtrado.
+
 ## Skins (otra apariencia del personaje)
 
 Un personaje puede tener skins: otra hoja de poses en una subcarpeta de su carpeta (por ejemplo `assets/personajes/superdavid/skindavid/`). `herramientas/cortar_sprites.py` la recorta igual que la hoja normal y la anota en `assets/personajes/skins.json`; el nombre que se ve en el juego está en `SKIN_NOMBRES` dentro del programa (la de Super David se llama **Conecto**).
