@@ -119,6 +119,8 @@ En el menú del 3D, al elegir a Super David aparece la fila **✨ Skin: ◀ Orig
 
 En el 3D, al pulsar **¡JUGAR!** aparece **¿Qué quieres jugar?** con dos opciones: **🏃 Plataformas** (los niveles de correr y saltar) o **💣 Súper Bombas** → **Batalla contra 3 CPU** o **Aventura**. Las reglas son las mismas del 2D (los 7 símbolos, calavera, estrella, rondas y campeón): el 2D corre escondido por dentro y el 3D dibuja el tablero con bloques, bombas, llamas, símbolos y los personajes, con **cámara fija** que muestra todo el tablero.
 
+- **Cámara de frente:** el tablero 3D se ve casi desde arriba, como el 2D (cuadrícula recta), sin perder el volumen de bloques y personajes.
+- **Recoger y lanzar con el guante:** el personaje se agacha (la bomba sigue en el piso), la sube a las manos, la sostiene y al lanzarla la bomba sale desde sus manos. Si su foto "sostener" ya trae la bomba en las manos, no se dibuja otra encima; si no tiene esa foto, la lleva sobre la cabeza.
 - Los personajes caminan más rápido que antes (velocidad base 0,95; con zapatos hasta 1,6). En el celular la palanca da una sola dirección clara (la más inclinada) y, si esa dirección choca con un bloque, el personaje toma la otra que estés marcando.
 - PC: flechas o W A S D para moverte · **Espacio** poner bomba (con el guante: levantarla y lanzarla) · **X** detonar · **Enter** pausa o seguir.
 - Celular: palanca para moverte · botón verde bomba · botón rojo detonar.
@@ -150,6 +152,7 @@ python pruebas/prueba_aguila_3d.py   (águila del 3D: aviso, velocidad y descans
 python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, sin internet; pausa, salida del creador, vuelta a la sala)
 python pruebas/prueba_cuerpos_2d.py . <carpeta-para-capturas>   (2D: cuerpo completo, carrera y salto en 5 fases de los 6 personajes)
 python pruebas/prueba_tubo_dylan.py . <carpeta-para-capturas>   (Dylan se mete al tubo con sus 4 cuadros, en 3D y 2D)
+python pruebas/prueba_recoger_bomba.py . <carpeta-para-capturas>   (secuencia de recoger, sostener y lanzar la bomba en 2D y 3D)
 python pruebas/prueba_skins.py . <carpeta-para-capturas>        (skin Conecto de Super David en 3D y 2D, velocidad y palanca de Súper Bombas 2D)
 python pruebas/prueba_cuerpos_3d.py . <carpeta-para-capturas>   (3D: lo mismo con la foto de cuerpo completo mirando a la cámara)
 python pruebas/prueba_bombas_3d.py . <carpeta-para-capturas>   (Súper Bombas 3D: tablero, bombas, llamas, símbolos, personajes y salir)

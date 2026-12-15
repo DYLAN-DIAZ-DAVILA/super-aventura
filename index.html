@@ -1352,14 +1352,14 @@ function hsLoad(i){if(i in HSP)return HSP[i];HSP[i]=null;if(HSPC[i]==null)return
  try{HSLISTOS.then(l=>!l.includes(HSPC[i])?null:sk?prueba(base+encodeURIComponent(sk)+'/sprites/').then(x=>x||prueba(base+'sprites/')):prueba(base+'sprites/')).then(x=>{if(!x)return;const{m,d}=x;const sp={m,im:{}};for(const k in m){const im=new Image();im.onload=()=>{sp.im[k]=im};im.src=d+k+'.webp'}HSP[i]=sp}).catch(()=>{})}catch(_){}return null}
 setTimeout(()=>{for(const k in HSPC)hsLoad(+k)},300);
 function hsOk(i){const sp=hsLoad(i);return!!(sp&&sp.im.idle)}
-const HSALT={kick:['kick','throw'],dizzy:['dizzy','land','prep'],back:['back'],skate:['skate'],hold:['hold','pickup'],throw:['throw','windup'],aura:['aura','star'],prep:['prep','land','run2'],takeoff:['takeoff','run1'],air:['air','takeoff','run1'],land:['land','prep','run2'],runfast:['runfast','run4','run2']};
+const HSALT={kick:['kick','throw'],dizzy:['dizzy','land','prep'],back:['back'],skate:['skate'],hold:['hold','pickup'],pickup:['pickup','prep','land'],throw:['throw','windup','takeoff'],aura:['aura','star'],prep:['prep','land','run2'],takeoff:['takeoff','run1'],air:['air','takeoff','run1'],land:['land','prep','run2'],runfast:['runfast','run4','run2']};
 function hsPose(i,want){const sp=HSP[i];for(const k of(HSALT[want]||[want]))if(sp.im[k])return k;return'idle'}
 function hsRun(i,ph){const sp=HSP[i],fr4=sp.im.run3&&sp.im.run4?['run1','run2','run3','run4']:['run1','run2'],n=fr4.length,k=Math.floor(((ph*2.2/(2*Math.PI))%1+1)%1*n)%n;return sp.im[fr4[k]]?fr4[k]:'idle'}
 /* dibuja la pose con los pies en (cx,fy), alta H, mirando a dir (1 derecha, -1 izquierda) */
 function hsDraw(i,pose,cx,fy,H,dir,sx,sy){const sp=HSP[i],im=sp.im[pose]||sp.im.idle,m=sp.m[pose]||sp.m.idle,k=H/220;ctx.save();ctx.translate(cx,fy);ctx.scale(dir*k*(sx||1),k*(sy||1));
  const q=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,-m.ax,-m.ay,m.w,m.h);ctx.imageSmoothingQuality=q;ctx.restore();LH={x:cx-H*.2,y:fy-H,w:H*.4,h:H*.4,front:0}}
 /* elige la pose según lo que hace el personaje (correr, salto en 5 fases, lanzar, patear, mareado, poder...) */
-function hsPoseOf(i,o){if(o.tube&&HSP[i].im[o.tube])return o.tube;if(o.ki)return'aura';if(o.dizzy)return'dizzy';if(o.toss)return'throw';if(o.lift)return'hold';if(o.shove)return'kick';
+function hsPoseOf(i,o){if(o.tube&&HSP[i].im[o.tube])return o.tube;if(o.ki)return'aura';if(o.dizzy)return'dizzy';if(o.pick)return HSP[i].im.pickup?'pickup':HSP[i].im.prep?'prep':HSP[i].im.land?'land':'prep';/* sin foto de agacharse: la de quieto encogida */if(o.toss)return hsPose(i,o.toss>.66&&HSP[i].im.windup?'windup':'throw');if(o.lift)return'hold';if(o.shove)return'kick';
  if(o.air){const ja=o.jt||0,vy=o.vy;if(vy!=null&&vy<0&&ja<5)return'prep';if(vy!=null&&vy<0&&ja<14)return'takeoff';return'air'}
  if(o.land>0)return'land';if(o.crouch)return'crouch';if(o.walk)return o.fast&&HSP[i].im.runfast?'runfast':hsRun(i,o.ph||0);return'idle'}
 /* las 5 fases del salto: si el personaje no trae esa foto, se arma con la más parecida y se encoge o estira (rodillas) */
@@ -1372,7 +1372,7 @@ function hsHero(i,cx,fy,o){const H=o.big===false?36:45,[pose,sx0,sy0]=hsImg(i,hs
  if(o.fire&&!o.ki){ctx.save();ctx.globalAlpha=.35+Math.sin(fr*.3)*.1;ctx.fillStyle='#ff5a2a';ctx.beginPath();ctx.ellipse(cx,fy-H*.45,H*.3,H*.55,0,0,7);ctx.fill();ctx.restore()}
  hsDraw(i,pose,cx,fy,H,o.dir||1,sx,sy)}
 function hsFront(i,cx,fy,o){const H=45;let pose='idle',sy=1,bob=0,dir=1;
- if(o.toss)pose=hsPose(i,'throw');else if(o.lift)pose=hsPose(i,'hold');else if(o.back)pose=hsPose(i,'back');
+ if(o.pick){pose=hsPose(i,'pickup');if(pose==='idle')sy=.8}else if(o.toss)pose=hsPose(i,o.toss>.66&&HSP[i].im.windup?'windup':'throw');else if(o.lift)pose=hsPose(i,'hold');else if(o.back)pose=hsPose(i,'back');
  if(o.walkF){bob=Math.abs(Math.sin((o.ph||0)*2.2))*2.2;dir=Math.sin((o.ph||0)*1.1)>0?1:-1}
  if(o.wave){bob=Math.abs(Math.sin(fr*.15))*3;sy=1+Math.sin(fr*.3)*.02}
  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(cx,fy,H*.2,1.8,0,0,7);ctx.fill();
@@ -2347,7 +2347,7 @@ function spiral(){const out=[];let x0=1,y0=1,x1=BW-2,y1=BH-2;while(x0<=x1&&y0<=y
 function bombAction(pl){const[tx,ty]=tOf(pl);
  if(pl.carry){const b=pl.carry;pl.carry=null;const d={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[pl.dir];let nx=tx+d[0]*3,ny=ty+d[1]*3;if(nx<1)nx=1+((nx-1)%(BW-2)+(BW-2))%(BW-2);if(nx>BW-2)nx=1+(nx-1)%(BW-2);if(ny<1)ny=1+((ny-1)%(BH-2)+(BH-2))%(BH-2);if(ny>BH-2)ny=1+(ny-1)%(BH-2);
   pl.toss=12;B.fly.push({b,sx:tx,sy:ty,tx:nx,ty:ny,dx:d[0],dy:d[1],k:0,dur:22,h:10});FX.whoosh();return}
- if(pl.glove){const b=bombAt(tx,ty);if(b){B.bombs.splice(B.bombs.indexOf(b),1);pl.carry=b;snd(600,.08,'square',900,.04);return}}
+ if(pl.glove){const b=bombAt(tx,ty);if(b){B.bombs.splice(B.bombs.indexOf(b),1);pl.carry=b;pl.pk=10;/* animación de agacharse y levantarla */snd(600,.08,'square',900,.04);return}}
  placeBomb(pl)}
 function hitBlock(x,y,pierce){const c=B.g[y][x];if(c===2||c===5||(c===3&&pierce)){if(!B.brk.find(q=>q.tx===x&&q.ty===y)){B.brk.push({tx:x,ty:y,t:22});if(B.t!==B.crT){B.crT=B.t;FX.crunch()}}if(c===3)B.g[y][x]=2;return}
  if(c===3){B.g[y][x]=2;FX.clank();for(let k=0;k<5;k++)B.fx.push({x:x*TS+8,y:y*TS+6,vx:(Math.random()-.5)*2,vy:-Math.random()*2,t:22,c:'#c9d2e0',r:1.2,gr:1});return}
@@ -2417,7 +2417,7 @@ function bombStep(){B.t++;const P0=B.P[0];
  if((pressed.s||pressed.p)&&!B.net){B.pause=!B.pause}if(B.pause)return;
  if(B.ph==='play'){B.time--;if(B.time<=0){if(B.mode==='adv'){if(P0.alive)killP(P0)}else{endRound(null)}}}
  // jugadores
- for(const pl of B.P){if(!pl.alive){pl.dt++;continue}if(pl.inv>0)pl.inv--;if(pl.vest>0)pl.vest--;if(pl.rngT>0)pl.rngT--;if(pl.toss>0)pl.toss--;if(pl.ki>0){pl.ki--;if(B.t%3===0)puff(pl.x+(Math.random()-.5)*10,pl.y-4-Math.random()*14,Math.random()<.5?'#fff3a0':'#ffd21f',1)}if(pl.curse&&--pl.curse.t<=0)pl.curse=null;if(pl.ctr>0)pl.ctr--;if(pl.curse&&pl.curse.k==='calavera'){if(B.ph==='play'&&Math.random()<.012)placeBomb(pl);if(!(pl.ctr>0))for(const q of B.P){if(q!==pl&&q.alive&&!q.curse&&Math.abs(q.x-pl.x)<10&&Math.abs(q.y-pl.y)<10){q.curse=pl.curse;pl.curse=null;q.ctr=pl.ctr=90;popTxt(q.x,q.y-14,'¡TE PASARON LA CALAVERA!');snd(160,.3,'sawtooth',60,.08);break}}}let dx=0,dy=0;
+ for(const pl of B.P){if(!pl.alive){pl.dt++;continue}if(pl.inv>0)pl.inv--;if(pl.vest>0)pl.vest--;if(pl.rngT>0)pl.rngT--;if(pl.toss>0)pl.toss--;if(pl.pk>0)pl.pk--;if(pl.ki>0){pl.ki--;if(B.t%3===0)puff(pl.x+(Math.random()-.5)*10,pl.y-4-Math.random()*14,Math.random()<.5?'#fff3a0':'#ffd21f',1)}if(pl.curse&&--pl.curse.t<=0)pl.curse=null;if(pl.ctr>0)pl.ctr--;if(pl.curse&&pl.curse.k==='calavera'){if(B.ph==='play'&&Math.random()<.012)placeBomb(pl);if(!(pl.ctr>0))for(const q of B.P){if(q!==pl&&q.alive&&!q.curse&&Math.abs(q.x-pl.x)<10&&Math.abs(q.y-pl.y)<10){q.curse=pl.curse;pl.curse=null;q.ctr=pl.ctr=90;popTxt(q.x,q.y-14,'¡TE PASARON LA CALAVERA!');snd(160,.3,'sawtooth',60,.08);break}}}let dx=0,dy=0;
   if(pl.net){netInput(pl)}else if(pl.jump){jumpTick(pl)}else{
   if(!pl.cpu){if(pressed.l)pl.last='l';if(pressed.r)pl.last='r';if(pressed.u)pl.last='u';if(pressed.d)pl.last='d';
    const held={l:K.l,r:K.r,u:K.u,d:K.d};
@@ -2529,8 +2529,8 @@ function drawBHero(pl){const x=OX+pl.x,y=OY+pl.y+6-(pl.jz||0);if(!pl.alive){cons
  ctx.fillStyle='rgba(0,0,20,.3)';ctx.beginPath();ctx.ellipse(x,y+(pl.jz||0)+.5,6.5-(pl.jz||0)*.1,2.2,0,0,7);ctx.fill();
  if(pl.inv>0&&!(pl.vest>0)&&(pl.inv>>2)%2)return;if(pl.curse&&(B.t>>3)%2){skull(x,y-34,1)}ctx.save();ctx.translate(x,y);
  const lift=!!pl.carry,toss=pl.toss>0?pl.toss/12:0;if(pl.shield){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(120,220,255,${.5+Math.sin(B.t*.2)*.2})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,-12,11,15,0,0,7);ctx.stroke();ctx.restore()}
- if(pl.dir==='l'||pl.dir==='r'){ctx.scale(.6,.6);drawHero(pl.i,0,0,{dir:pl.dir==='r'?1:-1,walk:pl.walk&&!lift?pl.walk:pl.walk,ph:pl.ph,big:false,ground:true,air:false,lift,toss,shove:pl.kt>B.t})}
- else{ctx.scale(.5,.5);drawHeroFront(pl.i,0,0,{walkF:pl.walk,ph:pl.ph*1.2,back:pl.dir==='u',lift,toss})}
+ if(pl.dir==='l'||pl.dir==='r'){ctx.scale(.6,.6);drawHero(pl.i,0,0,{dir:pl.dir==='r'?1:-1,walk:pl.walk&&!lift?pl.walk:pl.walk,ph:pl.ph,big:false,ground:true,air:false,lift,toss,pick:pl.pk>0,shove:pl.kt>B.t})}
+ else{ctx.scale(.5,.5);drawHeroFront(pl.i,0,0,{walkF:pl.walk,ph:pl.ph*1.2,back:pl.dir==='u',lift,toss,pick:pl.pk>0})}
  ctx.restore();if(B.mode==='bat'){const cl=['#ffcc33','#e8361e','#3d86ff','#2fbf4f'][B.P.indexOf(pl)];ctx.fillStyle=cl;ctx.beginPath();ctx.moveTo(x-3,y-34);ctx.lineTo(x+3,y-34);ctx.lineTo(x,y-30);ctx.fill()}}
 function sidePanel(x,pl,k){const cl=['#ffcc33','#e8361e','#3d86ff','#2fbf4f'][k],rw=(k===1||k===3)?1:0;x=(k===0||k===3)?0:312;rr(x+4,26+rw*96,64,90,6);ctx.fillStyle='rgba(10,16,40,.55)';ctx.fill();ctx.strokeStyle=cl;ctx.lineWidth=1;ctx.stroke();
  const y=26+rw*96,fi=faceOf(pl.i,!pl.alive);ctx.globalAlpha=pl.alive?1:.35;if(fok(fi))ctx.drawImage(fi,x+22,y+6,28,36);ctx.globalAlpha=1;if(!pl.alive)txt('✕',x+36,y+16,12,'#e8361e','center');
@@ -2560,9 +2560,12 @@ function bombDraw(){const th=B.th;R('#0f1530',0,0,VW,VH);const bg=lg(0,0,0,VH,B.
  for(const e of B.en){if(!e.alive&&e.dt>30)continue;const ty=Math.min(BH-1,Math.floor(e.y/TS));rows[ty].push(()=>{if(!e.alive){ctx.globalAlpha=1-e.dt/30;enDraw(e,OX+e.x,OY+e.y);ctx.globalAlpha=1}else enDraw(e,OX+e.x,OY+e.y)})}
  for(const pl of B.P){const ty=Math.min(BH-1,Math.floor(pl.y/TS));rows[ty].push(()=>{const inv=pl.alive&&pl.curse&&(pl.curse.k==='calavera'||pl.curse.k==='?');if(inv){ctx.save();ctx.globalAlpha=(B.t%70)<8?.55:.14}drawBHero(pl);if(inv){ctx.restore();skull(OX+pl.x,OY+pl.y-22+Math.sin(B.t*.15),.9)}})}
  for(let ty=0;ty<BH;ty++){for(let tx=0;tx<BW;tx++){const c=B.g[ty][tx];if(c)bTile(OX+tx*TS,OY+ty*TS,c,th)}rows[ty].forEach(f=>f())}
- for(const f of B.fly){const u=f.k/f.dur,x=OX+(f.sx+(f.tx-f.sx)*u)*TS+8,y=OY+(f.sy+(f.ty-f.sy)*u)*TS+8-Math.sin(u*Math.PI)*f.h*TS*.25+2;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(OX+(f.sx+(f.tx-f.sx)*u)*TS+8,OY+(f.sy+(f.ty-f.sy)*u)*TS+14,4,1.4,0,0,7);ctx.fill();drawBombS(x,y,B.t,.68)}
+ for(const f of B.fly){const u=f.k/f.dur,x=OX+(f.sx+(f.tx-f.sx)*u)*TS+8,y=OY+(f.sy+(f.ty-f.sy)*u)*TS+8-Math.sin(u*Math.PI)*f.h*TS*.25+2-(1-u)*18;/* sale de las manos */ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(OX+(f.sx+(f.tx-f.sx)*u)*TS+8,OY+(f.sy+(f.ty-f.sy)*u)*TS+14,4,1.4,0,0,7);ctx.fill();drawBombS(x,y,B.t,.68)}
  for(const d of B.drop){const u=1-d.t/14,x=OX+d.tx*TS,y=OY+d.ty*TS-(1-u)*60;ctx.fillStyle='rgba(0,0,0,'+(.3*u)+')';ctx.fillRect(OX+d.tx*TS+2,OY+d.ty*TS+10,12,5);bTile(x,y,1,B.th)}
- for(const pl of B.P)if(pl.alive&&pl.carry){const side=pl.dir==='l'||pl.dir==='r',bx=OX+pl.x+(side?(pl.dir==='r'?2:-2):0),by=OY+pl.y-19.5-(pl.jz||0)+Math.sin(pl.ph*1.2)*.6;drawBombS(bx,by,B.t,.62);const sk=pl.i===6?'#c48a5e':pl.i===8?'#bd8460':'#e6b08a';if(pl.dir!=='u'){circ('#00000055',bx-4.2,by+2.6,1.7);circ(sk,bx-4.2,by+2.2,1.5);circ('#00000055',bx+4.2,by+2.6,1.7);circ(sk,bx+4.2,by+2.2,1.5)}}
+ for(const pl of B.P)if(pl.alive&&pl.carry){const side=pl.dir==='l'||pl.dir==='r',fot=hsOk(pl.i),enMano=fot&&HSP[pl.i].im.hold,bx=OX+pl.x+(side?(pl.dir==='r'?2:-2):0);
+   /* recoger: la bomba sube del piso a las manos; con la foto "sostener" la bomba ya está dibujada en sus manos; si no, va sobre la cabeza */
+   const alto=fot&&!enMano?20:19.5,pk0=pl.pk>0?pl.pk/10:0,pk=Math.min(1,pk0*2);if(enMano&&!pk0)continue;/* primera mitad: la bomba sigue en el piso mientras se agacha; segunda mitad: sube a las manos */
+   const by=OY+pl.y-(alto*(1-pk)+2*pk)-(pl.jz||0)+(pk0?0:Math.sin(pl.ph*1.2)*.6);drawBombS(bx,by,B.t,.62);if(fot)continue;const sk=pl.i===6?'#c48a5e':pl.i===8?'#bd8460':'#e6b08a';if(pl.dir!=='u'){circ('#00000055',bx-4.2,by+2.6,1.7);circ(sk,bx-4.2,by+2.2,1.5);circ('#00000055',bx+4.2,by+2.6,1.7);circ(sk,bx+4.2,by+2.2,1.5)}}
  for(const f of B.fx){if(f.ring){const u=1-f.t/18;ctx.strokeStyle=`rgba(255,230,160,${(1-u)*.7})`;ctx.lineWidth=2.5*(1-u)+.5;ctx.beginPath();ctx.arc(OX+f.x,OY+f.y,4+u*26,0,7);ctx.stroke();continue}if(f.s){txt(f.s,OX+f.x,OY+f.y,5,'#fff','center')}else{ctx.globalAlpha=Math.min(1,f.t/15);circ(f.c,OX+f.x,OY+f.y,f.r);ctx.globalAlpha=1}}
  arenaLight();if(B.gm==='dark')darkOver();ctx.restore();
  // HUD

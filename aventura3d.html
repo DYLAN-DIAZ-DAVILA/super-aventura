@@ -902,9 +902,9 @@ function hs3(ci){const key=hsKey(ci);if(key in HS3)return HS3[key];HS3[key]=null
  try{HSLISTOS.then(l=>(sk||l.includes(HSPC[ci]))?fetch(d+'poses.json'):null).then(r=>r&&r.ok?r.json():null).then(m=>{if(!m||!m.idle){HS3[key]=false;return}const sp={m,t:{}},TL=new THREE.TextureLoader(),ld=k=>TL.load(d+k+'.webp',tx=>{tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;sp.t[k]=tx;if(k==='idle')for(const q in m)if(q!=='idle')ld(q)});ld('idle');HS3[key]=sp}).catch(()=>{HS3[key]=false})}catch(_){HS3[key]=false}return null}
 setTimeout(()=>{for(const k in HSPC)hs3(+k)},300);/* se descargan al abrir, primero la foto de quieto */
 function hs3Ok(ci){const sp=hs3(ci);return!!(sp&&sp.t.idle)}
-const HS3ALT={kick:['kick','throw'],dizzy:['dizzy','land'],back:['back'],hold:['hold','pickup'],throw:['throw','windup'],aura:['aura','star']};
+const HS3ALT={kick:['kick','throw'],dizzy:['dizzy','land'],back:['back'],hold:['hold','pickup'],throw:['throw','windup','takeoff'],aura:['aura','star']};
 /* elige la pose: correr (4 o 2 cuadros), salto en 5 fases (reposo, preparación, despegue, aire, aterrizaje), poder, mareo, de espaldas */
-function hs3PoseOf(sp,st,away){if(st.tube&&sp.t[st.tube])return st.tube;if(st.ki)return'aura';if(st.dizzy)return'dizzy';if(st.toss)return'throw';if(st.hold)return'hold';if(st.kick)return'kick';
+function hs3PoseOf(sp,st,away){if(st.tube&&sp.t[st.tube])return st.tube;if(st.ki)return'aura';if(st.dizzy)return'dizzy';if(st.pick)return sp.t.pickup?'pickup':'prep';if(st.toss)return st.tk>.66&&sp.t.windup?'windup':'throw';if(st.hold)return'hold';if(st.kick)return'kick';
  if(st.air){const j=st.jt||0;if(st.vy!=null&&st.vy>0&&j<.09)return'prep';if(st.vy!=null&&st.vy>0&&j<.3)return'takeoff';return'air'}
  if(st.land>0)return'land';if(st.crouch)return'crouch';if(away&&sp.t.back)return'back';
  if((st.sp||0)>.6&&!st.dance){const fr=sp.t.run3&&sp.t.run4?['run1','run2','run3','run4']:['run1','run2'],n=fr.length;return fr[Math.floor((((st.anim||0)/(2*Math.PI))%1+1)%1*n)%n]}
@@ -1911,8 +1911,10 @@ function bmUpdate(dt){if(!BM.on)return;const g=BM.w;if(!g){return}
  /* bombas (en el piso, deslizándose, volando y en las manos) */
  let nb=0;const tt=B.t||0;
  for(const b of B.bombs){if(b.barrel)continue;const o=bmGet('bomb',nb++,bmMkBomb),ox=b.slide?b.slide[0]*b.off/16:0,oz=b.slide?b.slide[1]*b.off/16:0,pu=1+Math.sin((tt+b.t)*.35)*.07*(b.t<40?2:1);o.position.set(bmX(b.tx)+ox,0,bmZ(b.ty)+oz);o.scale.setScalar((b.big?1.25:1)*pu);o.userData.s.visible=(tt>>2)%2===0}
- for(const f of(B.fly||[])){const u=f.k/f.dur,o=bmGet('bomb',nb++,bmMkBomb);o.position.set(bmX(f.sx+(f.tx-f.sx)*u),Math.sin(u*Math.PI)*f.h*.18,bmZ(f.sy+(f.ty-f.sy)*u));o.scale.setScalar(1)}
- B.P.forEach(pl=>{if(pl.alive&&pl.carry){const o=bmGet('bomb',nb++,bmMkBomb);o.position.set(bmX(pl.x/16-.5),1.15+(pl.jz||0)/16,bmZ(pl.y/16-.5));o.scale.setScalar(.85)}});
+ for(const f of(B.fly||[])){const u=f.k/f.dur,o=bmGet('bomb',nb++,bmMkBomb);o.position.set(bmX(f.sx+(f.tx-f.sx)*u),Math.sin(u*Math.PI)*f.h*.18+(1-u)*1.05/* sale de las manos */,bmZ(f.sy+(f.ty-f.sy)*u));o.scale.setScalar(1)}
+ /* bomba cargada: al recogerla sube del piso a las manos; si la foto "sostener" ya la trae en las manos no se repite; si no, va sobre la cabeza */
+ B.P.forEach(pl=>{if(pl.alive&&pl.carry){const fot=hs3Ok(pl.i),sp=fot&&HS3[hsKey(pl.i)],enMano=!!(sp&&sp.t.hold),pk0=pl.pk>0?pl.pk/10:0,pk=Math.min(1,pk0*2);if(enMano&&!pk0)return;
+  const alto=fot?(enMano?1.0:1.85):1.15,o=bmGet('bomb',nb++,bmMkBomb);o.position.set(bmX(pl.x/16-.5),alto*(1-pk)+.3*pk+(pl.jz||0)/16,bmZ(pl.y/16-.5)+.25);o.scale.setScalar(.85)}});
  bmHide('bomb',nb);
  if(B.bombs.length>BM.nb)tone(220,0,.06,'square',.05,.6);BM.nb=B.bombs.length;
  /* llamas */
@@ -1932,7 +1934,7 @@ function bmUpdate(dt){if(!BM.on)return;const g=BM.w;if(!g){return}
   const tf=BMFACE[pl.dir]??Math.PI/2;o.f+=angDiff(o.f,tf)*Math.min(1,dt*16);h.rotation.y=Math.PI/2-o.f;
   o.anim+=dt*(pl.walk?13:3);const wk=pl.walk&&pl.alive;
   if(!u.sprOn){const sw=wk?Math.sin(o.anim)*.9:0;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=pl.carry?-2.8:-sw*.8;u.arms[1].rotation.x=pl.carry?-2.8:sw*.8;u.body.position.y=wk?Math.abs(Math.sin(o.anim))*.05:0}
-  u.st={sp:wk?7:0,anim:o.anim,dizzy:!pl.alive,hold:!!pl.carry,toss:pl.toss>0,kick:pl.kt>tt,dance:false};
+  u.st={sp:wk?7:0,anim:o.anim,dizzy:!pl.alive,hold:!!pl.carry,pick:pl.pk>0,toss:pl.toss>0,tk:(pl.toss||0)/12,kick:pl.kt>tt,dance:false};
   if(u.sci!=null&&hs3Ok(u.sci))u.pose=hs3PoseOf(HS3[hsKey(u.sci)],u.st,false);
   faceBBFor(h,o.f,!pl.alive)});
  bmHud(B)}
