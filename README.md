@@ -103,7 +103,11 @@ Adriana, Alexander, Holman, Genesis, Dylan, Fonchis, William, Super David, Yefre
 
 En el menú del 3D cada tarjeta muestra al personaje de cuerpo completo.
 
-**Agregar o cambiar un personaje:** poner sus hojas (.jpg) en `assets/personajes/<nombre>/` y correr `python herramientas/cortar_sprites.py`. El programa entiende varios tipos de hoja: poses (2 filas de 5), salto y carrera con letreros, salto y carrera con el nombre arriba (Alexander, Genesis) y acciones con bomba. Las hojas pueden tener fondo blanco o negro (Holman). Las poses quedan en `assets/personajes/<nombre>/sprites/` en formato WebP (pesan 4 veces menos que PNG). La carpeta de cada personaje está en `HSPC` (en `index.html` y en `aventura3d.html`); el programa también escribe `assets/personajes/listos.json`, y el juego solo descarga los personajes de esa lista. En `AJUSTES` (dentro del programa) se anotan las hojas que no son poses (la entrada al tubo de Dylan, `Dylan1.jpg`) y la foto propia del cuadro de escoger personaje (la de Dylan es `dylan3.jpg`, anotada en `assets/personajes/tarjetas.json`).
+**Agregar o cambiar un personaje:** poner sus hojas (.jpg) en `assets/personajes/<nombre>/` y correr `python herramientas/cortar_sprites.py`. El programa entiende varios tipos de hoja: poses (2 filas de 5), salto y carrera con letreros, salto y carrera con el nombre arriba (Alexander, Genesis) y acciones con bomba. Las hojas pueden tener fondo blanco o negro (Holman). Las poses quedan en `assets/personajes/<nombre>/sprites/` en formato WebP (pesan 4 veces menos que PNG). La carpeta de cada personaje está en `HSPC` (en `index.html` y en `aventura3d.html`); el programa también escribe `assets/personajes/listos.json`, y el juego solo descarga los personajes de esa lista. En `AJUSTES` (dentro del programa) se anotan las hojas que no son poses (la hoja `Dylan1.jpg` no son poses: de ella salen los 4 cuadros de **meterse al tubo**, `tube1`…`tube4`, sin el tubo verde dibujado) y la foto propia del cuadro de escoger personaje (la de Dylan es `dylan3.jpg`, anotada en `assets/personajes/tarjetas.json`).
+
+## Dylan se mete al tubo
+
+En Plataformas (2D y 3D), cuando Dylan se para encima del tubo secreto y presiona abajo, se ven los cuadros de su hoja `Dylan1.jpg`: se agarra del borde, se va metiendo y desaparece; al salir por el otro tubo los cuadros van al revés. Los demás personajes bajan por el tubo como siempre.
 
 ## Skins (otra apariencia del personaje)
 
@@ -145,6 +149,7 @@ python pruebas/prueba_sala_interacciones.py [capturas]   (sala 2D y 3D sin inter
 python pruebas/prueba_aguila_3d.py   (águila del 3D: aviso, velocidad y descanso)
 python pruebas/prueba_bombas_red.py   (Súper Bombas 2D en sala: 2 pestañas, sin internet; pausa, salida del creador, vuelta a la sala)
 python pruebas/prueba_cuerpos_2d.py . <carpeta-para-capturas>   (2D: cuerpo completo, carrera y salto en 5 fases de los 6 personajes)
+python pruebas/prueba_tubo_dylan.py . <carpeta-para-capturas>   (Dylan se mete al tubo con sus 4 cuadros, en 3D y 2D)
 python pruebas/prueba_skins.py . <carpeta-para-capturas>        (skin Conecto de Super David en 3D y 2D, velocidad y palanca de Súper Bombas 2D)
 python pruebas/prueba_cuerpos_3d.py . <carpeta-para-capturas>   (3D: lo mismo con la foto de cuerpo completo mirando a la cámara)
 python pruebas/prueba_bombas_3d.py . <carpeta-para-capturas>   (Súper Bombas 3D: tablero, bombas, llamas, símbolos, personajes y salir)

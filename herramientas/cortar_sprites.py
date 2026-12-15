@@ -39,7 +39,10 @@ HOJA_SALTO_NEGRA = dict(HOJA_SALTO2, poses=[["idle", "prep", "takeoff", "air", "
 
 # ajustes por carpeta: la skin "Conecto" de Super David tiene ropa blanca y el nombre pegado a las orejas
 # "ignorar": hojas de la carpeta que no son poses (la entrada al tubo de Dylan); "tarjeta": foto para el cuadro de escoger personaje
-AJUSTES = {"Dylan": {"ignorar": ["dylan1.jpg", "dylan3.jpg"], "tarjeta": "dylan3.jpg", "brocha": (0, 430, 118, 40), "blanco": (0, 0, 430, 78)},
+AJUSTES = {"Dylan": {"ignorar": ["dylan1.jpg", "dylan3.jpg"], "tarjeta": "dylan3.jpg",
+                     # entrada al tubo: cuadros (x0, x1, y0, y1) de la hoja dylan1; se quita el tubo verde dibujado (en el juego está el tubo 3D)
+                     "tubo": {"hoja": "dylan1.jpg", "cuadros": [("tube1", 1190, 1430, 150, 480), ("tube2", 80, 310, 600, 930),
+                                                                 ("tube3", 420, 650, 600, 930), ("tube4", 800, 1030, 600, 930)]}, "brocha": (0, 430, 118, 40), "blanco": (0, 0, 430, 78)},
            "skindavid": {"sin_fugas": 3, "blanco": (0, 0, 520, 70), "claro": (215, 25), "orejas": (0, 520, 122)}}
 
 
@@ -351,6 +354,7 @@ def guardar(carpeta, hojas):
             continue
         b = poses[ref]["box"]
         escala = ALTO_QUIETO / (b[1] - b[0])
+        ESCALA.setdefault(str(carpeta), escala)
         rgba = im.convert("RGBA")
         for pose, p in poses.items():
             if pose in manifiesto:  # la primera hoja manda
@@ -392,6 +396,8 @@ def procesar(carpeta):
     hojas = [cortar_hoja(f) for f in fotos]
     hojas.sort(key=lambda h: 0 if "prep" in h[1] else 2 if h[2] != "idle" else 1)  # la hoja de salto y carrera manda en correr y quieto
     m = guardar(carpeta, hojas)
+    if aj.get("tubo"):
+        cortar_tubo(carpeta, aj["tubo"], m)
     if aj.get("tarjeta"):  # foto del cuadro de escoger personaje: la parte de arriba (cabeza y pecho), sin cambiarla
         foto = next(f for f in carpeta.iterdir() if f.name.lower() == aj["tarjeta"])
         im = Image.open(foto).convert("RGB")
@@ -404,6 +410,41 @@ def procesar(carpeta):
 
 
 TARJETAS = {}
+ESCALA = {}
+
+
+def cortar_tubo(carpeta, cfg, manifiesto):
+    """Cuadros de meterse a un tubo: solo lo que está por encima del borde del tubo (cabeza, hombros y manos).
+    El punto de apoyo (ay) es el borde del tubo, así el juego los pone justo encima del tubo 3D."""
+    foto = next(f for f in carpeta.iterdir() if f.name.lower() == cfg["hoja"])
+    im = Image.open(foto).convert("RGB")
+    rgb = np.asarray(im).astype(np.int16)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    verde_fuerte = (g > 110) & (g - r > 45) & (g - b > 45)
+    verdoso = (g.astype(int) - np.maximum(r, b) > 15) | ((g.astype(int) - np.maximum(r, b) > 5) & (rgb.min(axis=2) > 110))  # tubo y rayos de luz verdes (también los pálidos)
+    fondo = mascara_fondo(rgb)
+    escala = ESCALA[str(carpeta)]
+    for nombre, x0, x1, y0, y1 in cfg["cuadros"]:
+        filas = verde_fuerte[y0:y1, x0:x1].sum(axis=1)
+        borde = int(np.argmax(filas > 0.45 * (x1 - x0)))  # primera fila con mucho verde = borde del tubo
+        corte = max(1, borde - 5)
+        m = ~fondo[y0:y1, x0:x1] & ~verdoso[y0:y1, x0:x1]
+        m[corte:] = False
+        m = ndimage.binary_opening(m, iterations=1)
+        lab, n = ndimage.label(m)
+        if n == 0:
+            continue
+        tam = ndimage.sum(m, lab, np.arange(1, n + 1))
+        m = np.isin(lab, [i + 1 for i, t in enumerate(tam) if t > 150])
+        ys, xs = np.where(m)
+        top, left, right = ys.min(), xs.min(), xs.max() + 1
+        pieza = Image.fromarray(rgb[y0:y1, x0:x1].astype(np.uint8)).crop((left, top, right, corte))
+        pieza = quitar_halo(pieza, m[top:corte, left:right])
+        w, h = max(1, round((right - left) * escala)), max(1, round((corte - top) * escala))
+        pieza.resize((w, h), Image.LANCZOS).save(carpeta / "sprites" / f"{nombre}.webp", quality=90, method=4)
+        centro = (x1 - x0) / 2  # el centro del tubo
+        manifiesto[nombre] = {"w": w, "h": h, "ax": round((centro - left) * escala, 1), "ay": round((corte - top) * escala, 1)}
+    (carpeta / "sprites" / "poses.json").write_text(json.dumps(manifiesto, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

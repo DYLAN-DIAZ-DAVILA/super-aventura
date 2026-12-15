@@ -1359,7 +1359,7 @@ function hsRun(i,ph){const sp=HSP[i],fr4=sp.im.run3&&sp.im.run4?['run1','run2','
 function hsDraw(i,pose,cx,fy,H,dir,sx,sy){const sp=HSP[i],im=sp.im[pose]||sp.im.idle,m=sp.m[pose]||sp.m.idle,k=H/220;ctx.save();ctx.translate(cx,fy);ctx.scale(dir*k*(sx||1),k*(sy||1));
  const q=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,-m.ax,-m.ay,m.w,m.h);ctx.imageSmoothingQuality=q;ctx.restore();LH={x:cx-H*.2,y:fy-H,w:H*.4,h:H*.4,front:0}}
 /* elige la pose según lo que hace el personaje (correr, salto en 5 fases, lanzar, patear, mareado, poder...) */
-function hsPoseOf(i,o){if(o.ki)return'aura';if(o.dizzy)return'dizzy';if(o.toss)return'throw';if(o.lift)return'hold';if(o.shove)return'kick';
+function hsPoseOf(i,o){if(o.tube&&HSP[i].im[o.tube])return o.tube;if(o.ki)return'aura';if(o.dizzy)return'dizzy';if(o.toss)return'throw';if(o.lift)return'hold';if(o.shove)return'kick';
  if(o.air){const ja=o.jt||0,vy=o.vy;if(vy!=null&&vy<0&&ja<5)return'prep';if(vy!=null&&vy<0&&ja<14)return'takeoff';return'air'}
  if(o.land>0)return'land';if(o.crouch)return'crouch';if(o.walk)return o.fast&&HSP[i].im.runfast?'runfast':hsRun(i,o.ph||0);return'idle'}
 /* las 5 fases del salto: si el personaje no trae esa foto, se arma con la más parecida y se encoge o estira (rodillas) */
@@ -1490,10 +1490,13 @@ function chefHat(hx,hy,hw,hh){const hc='#fff',hs='#dedede';R(hs,hx+hw*.14,hy+hh*
  circ(hs,hx+hw*.3,hy-hh*.08,hw*.25);circ(hc,hx+hw*.52,hy-hh*.17,hw*.31);circ(hc,hx+hw*.29,hy-hh*.1,hw*.23);circ(hc,hx+hw*.75,hy-hh*.08,hw*.22);R(hs,hx+hw*.14,hy+hh*.13,hw*.72,hh*.03)}
 function vsPre(fx,fy,sq,fl){if(!sq&&!fl)return;ctx.save();if(sq){ctx.translate(fx,fy);ctx.scale(1.4,.45);ctx.translate(-fx,-fy)}else{const my=fy-18;ctx.translate(fx,my);ctx.rotate(Math.sin(fr*.4)*.5);ctx.translate(-fx,-my)}}
 function vsPost(fx,fy,sq,fl,big){if(!sq&&!fl)return;ctx.restore();const hy=sq?fy-14:fy-(big?46:38);for(let k=0;k<3;k++){const a=fr*.15+k*2.1;star(fx+Math.cos(a)*9,hy+Math.sin(a)*3,2.2,'#ffcc33')}}
+/* Dylan tiene cuadros propios de meterse al tubo: se dibuja en el borde del tubo y los cuadros muestran cómo se mete */
+function tubeFrame(){if(state!=='pipe'||!pp||!hsOk(sel)||!HSP[sel].im.tube4)return null;const F=['tube1','tube2','tube3','tube4'];
+ if(pp.dir==='down')return F[Math.min(3,Math.floor(pp.t/44*4))];const k=Math.max(0,Math.min(1,(pp.top-(p.y+p.h))/p.h));return F[Math.max(0,Math.min(3,Math.floor((1-k)*4)))]}
 function drawPlayer(){if(state==='flag'&&flagPh===1&&L.castle&&p.x>L.castle*T+30)return;
  if(p.inv&&(fr>>2)%2)return;const big=p.size>0,walk=p.onG&&Math.abs(p.vx)>.2,air=!p.onG&&(state==='play'||state==='dying');
  const fxp=Math.round(p.x-camX)+6,fyp=Math.round(p.y)+p.h;vsPre(fxp,fyp,p.squash>0,p.flipT>0,p.y);
- if(p.ki>0)kiAura(fxp,fyp,p.h+(p.size>0?20:16),false);if(p.bedX!=null){drawBed(Math.round(p.bedX-camX),12*T,52);if(!(sel===9&&p.sleep>0))drawBlanket(Math.round(p.bedX-camX)+30,Math.round(p.bedX-camX)+50,12*T-20)}if(sel===9&&p.sleep>0)drawLying(9,Math.round(p.bedX-camX)+47,12*T-20,false);else drawHero(sel,Math.round(p.x-camX)+6,Math.round(p.y)+p.h,{gun:sel===10&&p.gunT>0,ki:p.ki>0,big,fire:p.size===2&&!(p.ki>0),ph:p.anim,walk,air,crouch:p.crouch,dir:p.dance?(Math.floor(p.dance/(sel===6?6:22))%2?1:-1):p.face,mouth:p.mouth>0||state==='dying'||(p.dance>0&&Math.sin(p.dance*.32)>.3),ground:p.onG,bob:walk&&Math.sin(p.anim*4.4)>0?-.6:0,dance:p.dance,shove:p.shove>0,vy:p.vy,jt:p.jT,land:p.landT,dizzy:p.stun>0,fast:Math.abs(p.vx)>2.6});if(p.ki>0)kiAura(fxp,fyp,p.h+(p.size>0?20:16),true);vsPost(fxp,fyp,p.squash>0,p.flipT>0,p.size>0)}
+ if(p.ki>0)kiAura(fxp,fyp,p.h+(p.size>0?20:16),false);if(p.bedX!=null){drawBed(Math.round(p.bedX-camX),12*T,52);if(!(sel===9&&p.sleep>0))drawBlanket(Math.round(p.bedX-camX)+30,Math.round(p.bedX-camX)+50,12*T-20)}if(sel===9&&p.sleep>0)drawLying(9,Math.round(p.bedX-camX)+47,12*T-20,false);else drawHero(sel,Math.round(p.x-camX)+6,tubeFrame()?Math.round(pp.top):Math.round(p.y)+p.h,{tube:tubeFrame(),gun:sel===10&&p.gunT>0,ki:p.ki>0,big,fire:p.size===2&&!(p.ki>0),ph:p.anim,walk,air,crouch:p.crouch,dir:p.dance?(Math.floor(p.dance/(sel===6?6:22))%2?1:-1):p.face,mouth:p.mouth>0||state==='dying'||(p.dance>0&&Math.sin(p.dance*.32)>.3),ground:p.onG,bob:walk&&Math.sin(p.anim*4.4)>0?-.6:0,dance:p.dance,shove:p.shove>0,vy:p.vy,jt:p.jT,land:p.landT,dizzy:p.stun>0,fast:Math.abs(p.vx)>2.6});if(p.ki>0)kiAura(fxp,fyp,p.h+(p.size>0?20:16),true);vsPost(fxp,fyp,p.squash>0,p.flipT>0,p.size>0)}
 function eagle(x,y,f,flap,step,sc=1){ctx.save();ctx.translate(x+6*sc,y);ctx.scale(f*sc,sc);
  const w=flap?Math.sin(fr*.5)*5:0;
  if(!flap){const s=Math.floor(step)%2;R('#f2b705',-2,9,1.5,3+s);R('#f2b705',1,9,1.5,4-s)}
