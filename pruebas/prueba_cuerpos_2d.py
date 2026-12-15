@@ -14,7 +14,7 @@ def check(name, cond, extra=""):
     print(("APROBADO " if cond else "REPROBADO") + " - " + name + (("  [" + str(extra) + "]") if extra != "" else ""))
     ok = ok and bool(cond)
 
-PJ = {0: "ADRIANA", 1: "ALEXANDER", 2: "HOLMAN", 3: "GENESIS", 5: "FONCHIS", 6: "WILLIAM", 7: "SUPER DAVID", 8: "YEFREED", 9: "CRIS", 10: "DON DÍAZ"}
+PJ = {0: "ADRIANA", 1: "ALEXANDER", 2: "HOLMAN", 3: "GENESIS", 4: "DYLAN", 5: "FONCHIS", 6: "WILLIAM", 7: "SUPER DAVID", 8: "YEFREED", 9: "CRIS", 10: "DON DÍAZ"}
 try:
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome")
@@ -25,8 +25,8 @@ try:
         E = lambda js: pg.evaluate(js)
         def foto(n):  # sin parpadeo de invencible, para que se vea el personaje
             E("__game.p.inv=0;__game.draw()"); pg.screenshot(path=os.path.join(OUT, n)); E("__game.p.inv=99999")
-        E("for(const i of [1,3,5,6,7,8,9,10])hsLoad(i)")
-        pg.wait_for_function("[1,3,5,6,7,8,9,10].every(i=>hsOk(i)&&Object.keys(HSP[i].im).length===Object.keys(HSP[i].m).length)", timeout=30000)
+        E("for(const i of [0,1,2,3,4,5,6,7,8,9,10])hsLoad(i)")
+        pg.wait_for_function("[0,1,2,3,4,5,6,7,8,9,10].every(i=>hsOk(i)&&Object.keys(HSP[i].im).length===Object.keys(HSP[i].m).length)", timeout=30000)
         for i, nom in PJ.items():
             n = E(f"Object.keys(HSP[{i}].im).length")
             check(f"{nom}: cargó sus poses de cuerpo completo", n >= 10, n)

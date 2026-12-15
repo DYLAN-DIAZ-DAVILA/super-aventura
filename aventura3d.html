@@ -71,7 +71,7 @@ select.key{width:100%;margin-top:4px}
  #title .tleft{top:8px;bottom:8px;width:min(300px,35vw);padding:10px 12px;border-radius:16px}
  #title h1{font-size:24px}#title h1 small{font-size:.5em}
  #chars{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:8px 0}
- .ch img{width:40px;height:50px} .ch img.body{width:44px;height:70px}.ch b{font-size:10px}.ch i{font-size:9px}
+ .ch img{width:40px;height:50px} .ch img.body{width:44px;height:70px} .ch img.foto{width:52px;height:66px}.ch b{font-size:10px}.ch i{font-size:9px}
  #tcard{top:8px;right:8px;width:min(230px,27vw);padding:8px 10px}#tcard .tn{font-size:24px}#tcard li{font-size:11px;padding:3px 6px}#tcard li span{font-size:14px}#tcard .st{display:none}
  #title .tbar{left:auto;right:8px;transform:none;bottom:8px;padding:6px 8px;gap:6px}
  #title .tbar .btn{font-size:14px;padding:8px 12px}#title .tbar .btn#play{font-size:20px;padding:8px 18px}
@@ -87,7 +87,7 @@ select.key{width:100%;margin-top:4px}
 #title h1 small{display:block;font-size:.42em;color:#7ff0dd;text-shadow:0 2px 0 #0a5246;margin-top:4px}
 #chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin:14px 0 10px}
 .ch{position:relative;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:14px;padding:6px 4px 5px;text-align:center;cursor:pointer;color:#fff;font:inherit}
-.ch img{width:52px;height:66px;object-fit:contain;display:block;margin:0 auto 3px}.ch img.body{width:60px;height:96px;object-position:50% 100%}
+.ch img{width:52px;height:66px;object-fit:contain;display:block;margin:0 auto 3px}.ch img.body{width:60px;height:96px;object-position:50% 100%}.ch img.foto{width:72px;height:90px;object-fit:cover;object-position:50% 20%;border-radius:10px}
 .ch b{display:block;font-size:11px;letter-spacing:.3px}
 .ch i{display:block;font-size:10px;font-style:normal;opacity:.75}
 .ch.on{border-color:var(--gold);background:rgba(255,210,63,.18)}
@@ -893,6 +893,7 @@ const HSLISTOS=fetch('assets/personajes/listos.json').then(r=>r.ok?r.json():[]).
 /* skins: otra apariencia del mismo personaje (assets/personajes/<nombre>/<skin>/sprites), la lista sale de skins.json */
 let SKINS={};const SKN=(()=>{try{return JSON.parse(localStorage.getItem('sa_skin')||'{}')}catch(_){return{}}})();
 fetch('assets/personajes/skins.json').then(r=>r.ok?r.json():{}).then(j=>{SKINS=j||{};try{if(pick>=0){setHero(P.ci);renderLook()}if($('chars').children.length)renderChars()}catch(_){}}).catch(()=>{});
+let TARJ={};fetch('assets/personajes/tarjetas.json').then(r=>r.ok?r.json():{}).then(j=>{TARJ=j||{};try{if($('chars').children.length)renderChars()}catch(_){}}).catch(()=>{});/* foto propia para el cuadro de escoger (Dylan) */
 function skinsOf(ci){return SKINS[HSPC[ci]]||[]}
 function skinOf(ci){const id=SKN[ci];return skinsOf(ci).some(x=>x.id===id)?id:''}
 function hsDir(ci){const sk=skinOf(ci);return'assets/personajes/'+encodeURIComponent(HSPC[ci])+'/'+(sk?encodeURIComponent(sk)+'/':'')+'sprites/'}
@@ -1605,7 +1606,7 @@ function updGhosts(dt){const seen=new Set(),cur=curLevel(),now=performance.now()
 /* ---------- menú de inicio ---------- */
 let pick=-1,pickLv=0;
 const TEAMS=[{nom:'EQUIPO 1',ids:[0,1,2,3,4]},{nom:'EQUIPO 2',ids:[4,5,6,7,8,9,10]}];
-function renderChars(){const box=$('chars');box.innerHTML='';CH.forEach((c,i)=>{if(!UNL.has(i))return;const b=document.createElement('button');b.className='ch'+(i===pick?' on':'');const cuerpo=HSPC[i]!=null&&HSLISTA.includes(HSPC[i]);b.innerHTML=`<img src="${cuerpo?hsDir(i)+'idle.webp':'assets/caras/'+c.f+'.png'}" alt=""${cuerpo?' class="body"':''}><b>${c.nom}</b><i>${c.hab}</i>`;const im=b.querySelector('img');im.onerror=()=>{im.onerror=null;im.className='';im.src='assets/caras/'+c.f+'.png'};/* el personaje de cuerpo completo; si no carga, la cara */
+function renderChars(){const box=$('chars');box.innerHTML='';CH.forEach((c,i)=>{if(!UNL.has(i))return;const b=document.createElement('button');b.className='ch'+(i===pick?' on':'');const cuerpo=HSPC[i]!=null&&HSLISTA.includes(HSPC[i]),tj=cuerpo&&!skinOf(i)&&TARJ[HSPC[i]];b.innerHTML=`<img src="${tj?'assets/personajes/'+TARJ[HSPC[i]].split('/').map(encodeURIComponent).join('/'):cuerpo?hsDir(i)+'idle.webp':'assets/caras/'+c.f+'.png'}" alt=""${tj?' class="foto"':cuerpo?' class="body"':''}><b>${c.nom}</b><i>${c.hab}</i>`;const im=b.querySelector('img');im.onerror=()=>{im.onerror=null;im.className='';im.src='assets/caras/'+c.f+'.png'};/* el personaje de cuerpo completo; si no carga, la cara */
  b.onclick=()=>{audioInit();if(!UNL.has(i)){$('umsg').style.color='#ffb0a0';$('umsg').textContent='Este personaje está bloqueado: escribe la clave.';return}const same=pick===i;pick=i;setHero(i);spawn();P.dance=0;renderChars();$('play').disabled=false;if(!same)startIntro();else{P.dance=DANCE_T;presentSnd(i)}};box.appendChild(b)});
  TEAMS.forEach(t=>{const faltan=t.ids.filter(i=>!UNL.has(i)).length;if(!faltan)return;const b=document.createElement('button');b.className='ch team';b.setAttribute('aria-label',t.nom+': escribe la clave');b.innerHTML=`<span class="lockic">🔒</span><b>${t.nom}</b><i>${faltan} personaje${faltan>1?'s':''} secreto${faltan>1?'s':''}</i><span class="tk">🔑 Toca y escribe la clave</span>`;b.onclick=()=>{audioInit();$('umsg').style.color='';$('umsg').textContent='Escribe la clave del '+t.nom+' y pulsa Desbloquear.';$('ukey').focus()};box.appendChild(b)});
  renderTCard(false);$('play').disabled=pick<0;if($('bmBtn'))$('bmBtn').disabled=pick<0;if(pick<0&&!UNL.size){$('umsg').style.color='';$('umsg').textContent='Escribe la clave que te dieron para desbloquear a los personajes.'}}

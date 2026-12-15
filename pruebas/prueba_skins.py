@@ -42,6 +42,8 @@ try:
         check("3D: la tarjeta del menú muestra la skin", src and "skindavid" in src, src)
         E("SA3D.hold=false"); pg.wait_for_timeout(1500)
         pg.screenshot(path=os.path.join(OUT, "skin_3d_menu.png"), animations="disabled")
+        dy = E("(()=>{const im=[...document.querySelectorAll('#chars .ch')].find(b=>b.textContent.includes('DYLAN')).querySelector('img');return [im.getAttribute('src'),im.naturalWidth]})()")
+        check("3D: el cuadro de Dylan usa su foto con capucha (dylan3)", "Dylan/sprites/tarjeta.webp" in dy[0] and dy[1] > 0, dy)
         # otro personaje sin skin: no aparece la fila
         pg.click("text=WILLIAM"); pg.wait_for_timeout(800)
         fila = E("[...document.querySelectorAll('#lookrow .lk')].map(e=>e.textContent)")
