@@ -125,6 +125,12 @@ La música de los dos juegos sale de `musica.js`, un motor propio que no usa arc
 
 Los efectos de sonido (salto, moneda, poder, golpe, tubo, bandera, patada, recoger bomba, victoria) ya no usan ondas cuadradas de consola: son tonos suaves con capas de ruido filtrado.
 
+## Pamela (personaje 12)
+
+Pamela entra con la clave **RN** (la que antes era `viva1a`, del equipo 1, junto con Adriana, Alexander, Holman, Genesis y Dylan). Juega con sus fotos de `assets/personajes/Pamela/` (`Pamela.png`: salto, carrera y súper poder; `Pamela 2.png`: caminar y festejo). Su poder es **lanzar muelas**, su mascota es un **gato tigrillo** (naranja con rosetas negras) y su escena final es que **la persiguen unas pinzas de odontología** mientras les lanza muelas. Está en el 2D, en el 3D (Plataformas y Súper Bombas) y en las salas.
+
+Super David ya tiene también su hoja de festejo y caminar (`superdavid3.jpg`): camina al arrancar y festeja al ganar y al escogerlo en el menú.
+
 ## Skins (otra apariencia del personaje)
 
 Un personaje puede tener skins: otra hoja de poses en una subcarpeta de su carpeta (por ejemplo `assets/personajes/superdavid/skindavid/`). `herramientas/cortar_sprites.py` la recorta igual que la hoja normal y la anota en `assets/personajes/skins.json`; el nombre que se ve en el juego está en `SKIN_NOMBRES` dentro del programa (la de Super David se llama **Conecto**).
@@ -170,6 +176,7 @@ python pruebas/prueba_cuerpos_2d.py . <carpeta-para-capturas>   (2D: cuerpo comp
 python pruebas/prueba_tubo_dylan.py . <carpeta-para-capturas>   (Dylan se mete al tubo con sus 4 cuadros, en 3D y 2D)
 python pruebas/prueba_recoger_bomba.py . <carpeta-para-capturas>   (secuencia de recoger, sostener y lanzar la bomba en 2D y 3D)
 python pruebas/prueba_caminar.py . <carpeta-para-capturas>   (caminar antes de correr y festejo con las hojas de Dylan)
+python pruebas/prueba_pamela.py . <carpeta-para-capturas>   (Pamela: clave RN, fotos, muelas, gato tigrillo y escena de las pinzas en 2D y 3D)
 python pruebas/prueba_skins.py . <carpeta-para-capturas>        (skin Conecto de Super David en 3D y 2D, velocidad y palanca de Súper Bombas 2D)
 python pruebas/prueba_cuerpos_3d.py . <carpeta-para-capturas>   (3D: lo mismo con la foto de cuerpo completo mirando a la cámara)
 python pruebas/prueba_bombas_3d.py . <carpeta-para-capturas>   (Súper Bombas 3D: tablero, bombas, llamas, símbolos, personajes y salir)

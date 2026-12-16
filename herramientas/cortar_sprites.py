@@ -44,6 +44,14 @@ HOJA_CAMINAR8 = {"filas": [(0, 520), (520, 1024)], "ref": "walk1", "cols": [[0, 
 HOJA_FESTEJO8 = {"filas": [(0, 600), (600, 1199)], "ref": "win1", "cols": [[0, 328, 656, 984, 1312]] * 2,
                  "poses": [["win1", "win2", "win3", "win4"], ["win5", "win6", "win7", "win8"]],
                  "letreros": [(556, 606), (1122, 1176)], "cabecera": (0, 0, 580, 118), "borrar": [(562, 602), (1128, 1172)]}
+# Pamela 2.png: arriba 7 cuadros caminando (el 1 y el 7 de pie), abajo 6 de festejo; sin letreros
+HOJA_PAMELA2 = {"filas": [(0, 470), (470, 1024)], "ref": "walk1",
+                "cols": [[0, 225, 440, 655, 875, 1100, 1325, 1536], [0, 230, 460, 690, 960, 1240, 1536]],
+                "poses": [["pie1", "walk1", "walk2", "walk3", "walk4", "walk5", "pie2"], ["win1", "win2", "win3", "win4", "win5", "win6"]]}
+# superdavid3.jpg: arriba "FESTEJANDO" 5 cuadros, abajo "CAMINANDO" 5 cuadros
+HOJA_DAVID3 = {"filas": [(0, 505), (505, 1024)], "ref": "walk1", "cols": [[0, 307, 614, 921, 1228, 1536]] * 2,
+               "poses": [["win1", "win2", "win3", "win4", "win5"], ["walk1", "walk2", "walk3", "walk4", "walk5"]],
+               "letreros": [(8, 72), (510, 574)]}
 HOJA_SALTO_NEGRA = dict(HOJA_SALTO2, poses=[["idle", "prep", "takeoff", "air", "land"], ["run1", "run2", "run3", "run4", "runfast"]], negra=True)
 
 
@@ -58,6 +66,8 @@ AJUSTES = {"Dylan": {"ignorar": ["dylan1.jpg", "dylan3.jpg"], "tarjeta": "dylan3
                      # ajustes de cada hoja (reemplazan a los de la carpeta para esa hoja)
                      "hojas": {"dylan4.jpeg": {"tipo": "caminar8", "blancos": [(1170, 0, 1536, 92)]},  # letrero "CAMINAR"
                                "dylan5.jpg": {"tipo": "festejo8", "blancos": [(1010, 0, 1312, 88)], "brocha": (0, 580, 126, 40), "blanco": (0, 0, 580, 70)}}},  # letrero "FESTEJO"
+           "Pamela": {"quitar": ["pie1", "pie2"], "hojas": {"pamela 2.png": {"tipo": "pamela2"}, "pamela.png": {"blanco": (0, 0, 480, 80)}}},
+           "superdavid": {"hojas": {"superdavid3.jpg": {"tipo": "david3", "huecos_bajos": [(300, 505), (810, 1024)]}}},  # blanco entre las piernas encerrado por la sombra del piso
            "skindavid": {"sin_fugas": 3, "blanco": (0, 0, 520, 70), "claro": (215, 25), "orejas": (0, 520, 122)}}
 
 
@@ -193,10 +203,20 @@ def cortar_hoja(ruta):
     aj0 = AJUSTES.get(pathlib.Path(ruta).parent.name, {})
     aj = dict(aj0, **aj0.get("hojas", {}).get(nombre, {}))
     tipo = aj.get("tipo")
-    hoja = HOJA_CAMINAR8 if tipo == "caminar8" else HOJA_FESTEJO8 if tipo == "festejo8" else HOJA_CAMINAR if "caminar" in nombre else tipo_hoja(rgb)
+    hoja = HOJA_CAMINAR8 if tipo == "caminar8" else HOJA_FESTEJO8 if tipo == "festejo8" else HOJA_PAMELA2 if tipo == "pamela2" else HOJA_DAVID3 if tipo == "david3" else HOJA_CAMINAR if "caminar" in nombre else tipo_hoja(rgb)
     if "blanco" in aj:
         hoja = dict(hoja, blanco=aj["blanco"])
     fondo = mascara_fondo(rgb, aj.get("sin_fugas", 0), *aj.get("claro", (160, 42)))
+    if aj.get("huecos_bajos"):  # fondo blanco encerrado entre las piernas (a la altura de los pies), aunque tenga sombra
+        mn, mx = rgb.min(axis=2), rgb.max(axis=2)
+        lab_h, n_h = ndimage.label((mn > 220) & ((mx - mn) < 30) & ~fondo)
+        for i, sl in enumerate(ndimage.find_objects(lab_h)):
+            z = lab_h[sl] == i + 1
+            if z.sum() < 400:
+                continue
+            cy = sl[0].start + np.argwhere(z)[:, 0].mean()
+            if any(a <= cy < b for a, b in aj["huecos_bajos"]) and rgb[sl][z].mean() >= 238:
+                fondo[sl] |= z
     figura = ndimage.binary_opening(~fondo, iterations=1)
     figura = quitar_letreros(rgb, figura, hoja.get("letreros", []))
     for (x0, y0, x1, y1) in aj.get("blancos", []):
